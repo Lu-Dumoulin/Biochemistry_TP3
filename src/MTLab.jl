@@ -553,7 +553,7 @@ function simulated_segments(result; track="sim", condition="simulation")
     return rows
 end
 
-# --- Afternoon 5b: kymographs from the paper, and rescue at exchange sites ---------------
+# --- Afternoon 4: kymographs from the paper, and rescue at exchange sites ---------------
 # Schaer, Andreu-Carbó, Kruse & Aumeier, Biophys. J. 122, 346–359 (2023).
 
 """

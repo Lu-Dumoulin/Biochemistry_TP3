@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.0.4
 
 using Markdown
 using InteractiveUtils
@@ -42,6 +42,12 @@ The goal is to learn how to formulate, simulate and question a model. No previou
 This notebook is the course guide: read it on the first afternoon, before notebook 01, and come back to the last sections when you write your report.
 """
 
+# ╔═╡ 953ded39-a95d-41b7-83d1-3eb57f20fa14
+md"""
+!!! warning "Keep the course folder as it is"
+    Do not move, rename or reorganize the files and folders of the course. Each notebook finds the course code (`src/`) and the data (`data/`) from its own place in the folder: a notebook moved elsewhere stops working. Open the notebooks from this page (or with `Pluto.run(notebook="notebooks/...")`). To save or share your work, copy the **whole** folder.
+"""
+
 # ╔═╡ 8a9e0a71-25ea-4a35-99d6-d03b76d8262c
 TableOfContents(title="Start here")
 
@@ -62,7 +68,7 @@ By the end of the week, you should be able to:
 4. Measure and compare speeds, event frequencies, lengths and material turnover, with an indication of uncertainty.
 5. Explain which observations a model describes and which require additional mechanisms or detail.
 
-This is a course about modeling and analysis, not a programming course. Code is a tool for answering your questions. A carefully interpreted negative result can be excellent work.
+This is a course about modeling and analysis, not a programming course: everything runs as supplied, and you do not need to write any code. If you are curious, you can read the code (in `src/`) or try small changes, but it is not required. A carefully interpreted negative result can be excellent work.
 """
 
 # ╔═╡ d6f02041-c9dc-49d6-a629-ee9edd2929d2
@@ -76,8 +82,8 @@ Work in pairs during the sessions; prepare a short individual report. The expect
 | 1 | Can measured speeds and random switching produce plausible trajectories? | `00_start_here`, `01_randomness_and_switching` |
 | 2 | How well does this description summarize the experimental data? | `02_connect_to_experiments` |
 | 3 | Can switching emerge from subunit chemistry? | `03_subunits_and_hydrolysis` |
-| 4 | Can nearly constant length coexist with material flow? | `04_two_ends_and_treadmilling` |
-| 5 | What question can we answer with one controlled comparison? | `05_your_investigation` |
+| 4 | Do real microtubules behave like the model of afternoons 1–2? | `04_rescue_rate_or_place` |
+| 5 | Can nearly constant length coexist with material flow? | `05_two_ends_and_treadmilling` |
 
 A typical afternoon contains about 30 minutes of introduction, 45 minutes of guided work, a 15-minute break, 75 minutes of investigation, 30 minutes of discussion and 15 minutes to save results. The instructor may shorten exercises to preserve analysis time.
 
@@ -90,6 +96,20 @@ The package contains the notebooks, the tested simulation code (`src/MTLab.jl`, 
 * Cells starting with ✏️ are your notes: write your predictions and answers there. They are saved in the notebook file and help you write the report.
 
 You will change parameters, compare runs, complete or explain a few short calculations, and select figures. You are not expected to write an event engine, a random-number generator, an animation system, or an automatic kymograph-analysis program. If a coding exercise blocks progress, use the supplied implementation and continue with the science.
+"""
+
+# ╔═╡ 7f4cf782-b351-458d-a628-3a49001c42ea
+md"""
+### 2.2 Predict first, then run
+
+Before most runs, a question box asks you to **predict** what will happen: write your prediction in the ✏️ cell below it, **before** pressing *Run*. Then compare with the result.
+
+* **Your prediction itself is not graded.** What counts is the reasoning behind it, and your explanation of why it turned out right or wrong. **A wrong prediction, well explained, is a good result.**
+* Its purpose is to make you think about the model before you see the answer, so that the result can surprise you.
+* When the result differs from your prediction, that is the interesting part: **write down why**. Was a parameter larger than you thought? Did you forget an event? Is chance involved?
+* Do not change your prediction afterwards. "I predicted X, I observed Y, because Z" is exactly what the report asks for.
+
+Each task ends with a blue **Ask yourself** box: guiding questions, not answers. Answer them in your ✏️ notes, together with your observations: these notes are the raw material of your report.
 """
 
 # ╔═╡ 77258703-3ca9-4bc4-8b43-21e95f447708
@@ -217,7 +237,7 @@ tip(md"""
 
 # ╔═╡ 81494704-01a6-4eb2-9947-75f094842dd3
 md"""
-## 3. Background: observations and two levels of description
+## 3. Background: observations and levels of description
 
 Microtubules are polar tubulin polymers. Growth and shortening occur through subunit exchange at their ends. Newly incorporated GTP-like subunits are represented by ``T``, and hydrolyzed GDP-like subunits by ``D``. The real hydrolysis cycle, structural mechanics and lateral interactions are more detailed than this binary representation.
 
@@ -229,7 +249,7 @@ levels_schematic()
 
 # ╔═╡ cc534637-ffef-4d3f-83fb-2f5817d7b273
 md"""
-*The same filament at three levels of description. The course moves from right to left: afternoons 1–2 keep only the length and a growing/shrinking label; afternoons 3–4 keep individual T and D subunits on a single chain. The thirteen-protofilament lattice is a biological reference and a discussion of what is missing; it is not simulated.*
+*The same filament at three levels of description, from the simplest to the real object: afternoons 1–2 keep only the length and a growing/shrinking label; afternoons 3 and 5 keep individual T and D subunits on a single chain; the real microtubule, with its thirteen protofilaments, is seen in the movies of afternoon 4. No model here simulates the protofilaments: they are a reminder of what is missing.*
 
 The previous experimental practical includes stabilized seeds, tubulin-concentration and drug conditions, and kymograph measurements of speeds and switching frequencies [1]. Here we focus on bare-filament dynamics. We do not model motors, cellular regulation, mechanical bending, the nucleation barrier, or the pelleting assay. A comparison to a drug condition describes its effective dynamics; it does not by itself establish the drug's molecular mechanism.
 """
@@ -257,10 +277,10 @@ You need not rebuild the simulation engine. The supplied code has reference test
 | 1 | Disable switching: deterministic extension equals ``L(0) + v_g t``. |
 | 2 | Reduce the numerical time step; compare ensemble summaries and uncertainty. |
 | 3 | Disable hydrolysis: an initially all-T chain never acquires D. |
-| 4 | Verify the exact length/end-count balance. |
-| 5 | State and run a control appropriate to your own comparison. |
+| 4 | Check the automatic tracing on a few kymographs; move the seed limit and see whether the rescue counts change. |
+| 5 | Verify the exact length/end-count balance. |
 
-The regular observation interval in the chain model (afternoons 3–4) is not a numerical integration step. Reducing it reveals finer events but does not improve the event engine's accuracy, because event times are already sampled continuously.
+The regular observation interval in the chain model (afternoons 3 and 5) is not a numerical integration step. Reducing it reveals finer events but does not improve the event engine's accuracy, because event times are already sampled continuously.
 
 ### 4.2 Minimum analysis habits
 
@@ -269,6 +289,12 @@ Use several independent trajectories, initially about 6–12 per condition. Summ
 For event frequencies, report both the number of events and the time at risk. For figures, state parameters, units, sampling interval, random seeds and the number of runs. Keep the notebook that generates your selected figures: in Pluto, the file contains both the code and the exact package versions, so it regenerates the same figures.
 
 ### 4.3 Individual report and proposed rubric
+
+**What the report should show** — not a copy of the notebooks, but your reasoning:
+
+1. **What you did:** the question of each afternoon you report on, the model used, and the comparisons you ran (with parameters, number of runs and random seeds).
+2. **What you understood:** your predictions, what you observed, and the explanation of the difference. Use your ✏️ notes.
+3. **A critical look:** what the model can and cannot say, how reliable your numbers are (events counted, intervals, controls), and what you would measure or change next.
 
 Submit an individual report of approximately 3–4 pages, the notebook behind its main figures, and the brief AI-use log. Use English or French. Explain the purpose, model assumptions, main comparison, results and interpretation. Do not copy the protocol or every line of code. Distinguish your individual reasoning from joint simulation work.
 
@@ -1635,12 +1661,11 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─564b617f-87a7-4ccc-a271-fe3a263f0966
-# ╟─8a9e0a71-25ea-4a35-99d6-d03b76d8262c
-# ╠═0e12cd3c-0b1a-47b2-930b-9b262cf213ac
-# ╠═012f2ac3-601e-4b68-b90d-a8d11c8b07b3
+# ╟─953ded39-a95d-41b7-83d1-3eb57f20fa14
 # ╟─4eeae0e1-d11b-4418-9d8e-067f727ea271
 # ╟─9849b90a-a873-4164-9628-f34c81381326
 # ╟─d6f02041-c9dc-49d6-a629-ee9edd2929d2
+# ╟─7f4cf782-b351-458d-a628-3a49001c42ea
 # ╟─77258703-3ca9-4bc4-8b43-21e95f447708
 # ╟─4064cdd6-1059-447f-942b-7cf4f1dd3034
 # ╟─96469c15-51c8-4f02-8918-114ee89fa724
@@ -1665,5 +1690,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─5928cae9-3940-4ebc-8295-46b2a350e6f7
 # ╟─1f024344-284f-48ca-aeb8-2ec052aec819
 # ╟─8c1138c5-48f3-497f-b5cd-1782f8192d52
+# ╟─0e12cd3c-0b1a-47b2-930b-9b262cf213ac
+# ╟─012f2ac3-601e-4b68-b90d-a8d11c8b07b3
+# ╟─8a9e0a71-25ea-4a35-99d6-d03b76d8262c
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

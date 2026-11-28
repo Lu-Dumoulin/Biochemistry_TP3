@@ -90,29 +90,18 @@ Move the slider to apply the engine one event at a time to a short chain (four s
 Number of events: $(@bind n_steps Stepper(0:40; default=0)) , random seed: $(@bind step_seed NumberField(0:10_000; default=1))
 """
 
-# ╔═╡ 4a614bbe-eac5-4e80-915d-bac3fbae4553
-steps = trace_events(DYNAMIC_INSTABILITY; n_events=40, seed=step_seed, initial_length=4, initial_T=2)
+# ╔═╡ b3fbee7b-1a0c-44d4-b7ad-d5b53c25b782
+md"""
+!!! info "Ask yourself — stepping through the events"
+    *(answer in your notes)*
 
-# ╔═╡ f71775db-3073-48af-9c8b-57b9f372a10e
-let
-	k = min(n_steps, length(steps) - 1)
-	if k == 0
-		md"""
-		**Initial chain**, at time 0:
-
-		$(chain_schematic(steps[1].chain))
-		"""
-	else
-		s = steps[k + 1]
-		event_index = findfirst(==(s.event), (:plus_on, :plus_off, :minus_on, :minus_off, :hydrolysis))
-		description = Dict(:plus_on => "a T was added at the plus end", :plus_off => "the terminal subunit was lost",
-						   :hydrolysis => "one T was hydrolyzed to D")[s.event]
-		Markdown.MD([
-			gillespie_schematic(collect(s.rates); chosen=event_index),
-			Markdown.parse("**Event $k**, at time $(round(s.t; digits=3)) (waited $(round(s.wait; digits=3))): $description."),
-			chain_schematic(s.chain)])
-	end
-end
+    * **Why does the hydrolysis share of the bar grow when there are more T?**
+        * *Is the hydrolysis rate given per T subunit, or for the whole chain?*
+    * **When the total rate R is large, are the waits between events longer or shorter?**
+        * *How is the waiting time drawn from R?*
+    * **When the tip is D, which event dominates?**
+        * *Compare the rates of losing a D at the tip and of adding a T.*
+"""
 
 # ╔═╡ 09cf7dc1-119d-4f6a-a370-23c4d8a2525e
 md"""
@@ -162,13 +151,18 @@ Set the rates (baseline: the preset; **↺** below the panel returns to it), the
 	end; label="Run simulation")
 end
 
-# ╔═╡ 79174ba3-2a7e-4007-95f9-56c850aab2ed
-params = ChainParameters(; plus_on=task1.plus_on, plus_off_T=task1.plus_off_T,
-						 plus_off_D=task1.plus_off_D, hydrolysis=task1.hydrolysis)
+# ╔═╡ 97e7e182-40a3-4bc6-9554-7ea169e72cd3
+md"""
+!!! info "Ask yourself — Task 1"
+    *(answer in your notes)*
 
-# ╔═╡ 7ea7dd83-287d-4579-bbd2-f9514356f3e4
-baseline = simulate_chain(params; initial_length=10, initial_T=10, t_end=task1.duration,
-						  sample_dt=0.2, seed=task1.seed)
+    * **Find two growth/collapse episodes. What happens to the cap just before a collapse?**
+        * *Look at the cap curve just before a large drop of the length.*
+    * **Why is the terminal cap smaller than the number of T?**
+        * *Are all the T subunits at the tip?*
+    * **Does every loss of the cap lead to a collapse?**
+        * *Can a new T be added before the D tip falls off?*
+"""
 
 # ╔═╡ eab2734e-a1b9-4abb-908a-5195150981b7
 md"""
@@ -181,6 +175,161 @@ Identify two growth/collapse episodes. Before comparing event counts, state an *
 | minimum drop (subunits) | $(@bind collapse_drop Slider(2:30; default=5, show_value=true)) |
 | within (model time) | $(@bind collapse_window Slider([0.2, 0.5, 1.0, 2.0, 5.0]; default=1.0, show_value=true)) |
 """
+
+# ╔═╡ 15a62ef8-db30-4548-8b36-41154da0922d
+md"""
+**Observe.** Is loss of the terminal T cap always followed by a long collapse? A D tip can expose an internal T island, and addition can restore a cap.
+"""
+
+# ╔═╡ e8c7b841-7eab-4aaa-a696-4409758ad4fa
+md"""
+✏️ **My definition of a substantial collapse, and why:** ...
+"""
+
+# ╔═╡ 4c61a2be-46b1-4f2c-b085-42ab9f53c3d5
+md"""
+!!! info "Ask yourself — Task 2"
+    *(answer in your notes)*
+
+    * **Which drops should count, and which are just noise?**
+        * *How large are the small ups and downs during a growth phase?*
+    * **How does the count change with a minimum drop of 2, 5 or 15?**
+        * *Try them: which definition matches what you would call a collapse by eye?*
+    * **Would a microscope imaging every 3 s see the same events?**
+        * *How long does a small drop last before the filament grows again?*
+"""
+
+# ╔═╡ 02754034-18b9-40a9-a4a2-eb737eb6aa90
+md"""
+### Task 3 — Mechanistic control: no hydrolysis
+
+All subunits start as T. If hydrolysis is disabled, D must never appear: ``N_T = L`` at all sampled times and zero hydrolysis events. The other rates are those of Task 1.
+"""
+
+# ╔═╡ 6040688d-18e9-48f0-95bc-d97fde7e647a
+md"""
+!!! info "Ask yourself — Task 3"
+    *(answer in your notes)*
+
+    * **Why must the number of T equal the length?**
+        * *Without hydrolysis, how could a D subunit appear?*
+    * **What growth per time unit do you expect, and does the plot agree?**
+        * *What is the difference between the addition and the loss rates of T at the tip?*
+    * **What does this control prove about the code, and what not about biology?**
+        * *Does a passing check tell you that the model is right?*
+"""
+
+# ╔═╡ f016d914-e90f-4693-aa5b-ec303f44e53c
+md"""
+### Task 4 — One parameter, several independent runs
+
+Change the hydrolysis rate, keeping the other inputs of Task 1 fixed, and compare several independent trajectories. Each run is summarized by its number of substantial collapses (your definition from Task 2) per unit time. Predict first.
+"""
+
+# ╔═╡ 92ea1e2b-6ac8-43c1-bc64-2fb965b12b37
+md"""
+✏️ **My prediction for a faster / slower hydrolysis:** ...
+"""
+
+# ╔═╡ 540ea6d9-0dc2-4a32-91b8-db5851f11268
+@bind task4 confirm(PlutoUI.combine() do Child
+	md"""
+	| | |
+	|:---|:---|
+	| hydrolysis rates to compare | $(Child(:hs, MultiCheckBox([0.1, 0.3, 0.5, 1.0, 2.0, 5.0]; default=[0.3, 1.0, 2.0]))) |
+	| runs per rate | $(Child(:runs, Slider(3:12; default=6, show_value=true))) |
+	| duration (model time) | $(Child(:duration, Slider([100, 150, 250, 500]; default=150, show_value=true))) |
+	"""
+end; label="Run comparison")
+
+# ╔═╡ d3273f13-8f8f-47bd-9933-f56d6e3fa9a3
+md"""
+!!! info "Ask yourself — Task 4"
+    *(answer in your notes)*
+
+    * **Does faster hydrolysis always give more counted collapses?**
+        * *Look at the traces at the fastest rate: how long are the filaments?*
+    * **Does the ranking change with your collapse definition?**
+        * *Try a minimum drop of 2, then 15.*
+    * **How many runs before you trust a difference?**
+        * *Compare the difference between rates with the error bars.*
+"""
+
+# ╔═╡ af94f474-f6a7-46d4-b34c-7ba5fa929e64
+md"""
+## 4. Validate, then discuss
+
+**Validation.** The no-hydrolysis control of Task 3 must pass both checks. Then explain why a hydrolysis rate ``h`` for the *entire chain* would represent a different model from ``h`` *per T*: what would happen to the total hydrolysis rate as the chain grows?
+
+**Discuss the abstraction.** Which questions become accessible with subunit chemistry? What features of the real cap, lateral bonds and protofilament structure are missing? Would simply changing the number 1 to 13 add these interactions? Name one observation that might require a more detailed model. A thirteen-protofilament model is outside the core workload.
+
+**Guiding questions for the discussion.**
+
+* *If the chain doubles in length, what happens to the total hydrolysis rate when ``h`` is per T, and when ``h`` is for the whole chain?*
+* *Which question could the model of afternoon 1 not ask at all?*
+* *Would 13 independent chains side by side behave like a microtubule? What would connect them?*
+
+**Optional code reading.** Open `src/MTLab.jl` and find the function `event_rates!`: its five lines are the five possible events. Explain why hydrolysis has total rate `p.hydrolysis * s.nT`. No engine edits are required.
+"""
+
+# ╔═╡ cef25975-99a5-4aa3-8c16-4f9206855ae0
+md"""
+✏️ **My answers**
+
+* ``h`` per T versus ``h`` for the whole chain: ...
+* New question made accessible by subunit chemistry: ...
+* One aspect still missing: ...
+"""
+
+# ╔═╡ 7ddc033e-7d77-403e-9d74-3d73a19a3268
+md"""
+## Minimum output
+
+* A length/cap figure (Task 2) and a controlled comparison (Task 4), with their download buttons.
+* A sentence describing the new question made accessible by retaining subunit chemistry, and one aspect still missing.
+* Your predictions (✏️ cells) and what you observed: say where you were wrong, and why. A wrong prediction, well explained, is a good result.
+* The data of the baseline run, with its rates and random seed, can be saved for your report:
+"""
+
+# ╔═╡ f4ec5bb6-e87e-4ab3-8500-7ce19dc44777
+let
+	home = notebook_link(joinpath(@__DIR__, "..", "Notebook.pluto.jl"), "Back to the course home page")
+	next = notebook_link(joinpath(@__DIR__, "04_rescue_rate_or_place.pluto.jl"),
+						 "Next: afternoon 4 — real microtubules: from a movie to a model")
+	HTML("<hr>" * home.content * next.content)
+end
+
+# ╔═╡ 4a614bbe-eac5-4e80-915d-bac3fbae4553
+steps = trace_events(DYNAMIC_INSTABILITY; n_events=40, seed=step_seed, initial_length=4, initial_T=2);
+
+# ╔═╡ f71775db-3073-48af-9c8b-57b9f372a10e
+let
+	k = min(n_steps, length(steps) - 1)
+	if k == 0
+		md"""
+		**Initial chain**, at time 0:
+
+		$(chain_schematic(steps[1].chain))
+		"""
+	else
+		s = steps[k + 1]
+		event_index = findfirst(==(s.event), (:plus_on, :plus_off, :minus_on, :minus_off, :hydrolysis))
+		description = Dict(:plus_on => "a T was added at the plus end", :plus_off => "the terminal subunit was lost",
+						   :hydrolysis => "one T was hydrolyzed to D")[s.event]
+		Markdown.MD([
+			gillespie_schematic(collect(s.rates); chosen=event_index),
+			Markdown.parse("**Event $k**, at time $(round(s.t; digits=3)) (waited $(round(s.wait; digits=3))): $description."),
+			chain_schematic(s.chain)])
+	end
+end
+
+# ╔═╡ 79174ba3-2a7e-4007-95f9-56c850aab2ed
+params = ChainParameters(; plus_on=task1.plus_on, plus_off_T=task1.plus_off_T,
+						 plus_off_D=task1.plus_off_D, hydrolysis=task1.hydrolysis);
+
+# ╔═╡ 7ea7dd83-287d-4579-bbd2-f9514356f3e4
+baseline = simulate_chain(params; initial_length=10, initial_T=10, t_end=task1.duration,
+						  sample_dt=0.2, seed=task1.seed);
 
 # ╔═╡ 8960d04f-8943-4676-8f6e-0528ed10747d
 baseline_figure = let
@@ -209,26 +358,12 @@ let
 			titlefontsize=10, size=(760, 380), margin=4Plots.mm)
 end
 
-# ╔═╡ 15a62ef8-db30-4548-8b36-41154da0922d
-md"""
-**Observe.** Is loss of the terminal T cap always followed by a long collapse? A D tip can expose an internal T island, and addition can restore a cap.
-"""
-
-# ╔═╡ e8c7b841-7eab-4aaa-a696-4409758ad4fa
-md"""
-✏️ **My definition of a substantial collapse, and why:** ...
-"""
-
-# ╔═╡ 02754034-18b9-40a9-a4a2-eb737eb6aa90
-md"""
-### Task 3 — Mechanistic control: no hydrolysis
-
-All subunits start as T. If hydrolysis is disabled, D must never appear: ``N_T = L`` at all sampled times and zero hydrolysis events. The other rates are those of Task 1.
-"""
+# ╔═╡ 425466a4-23ce-48a0-94f6-d85686659e4e
+DownloadButton(chain_csv(baseline), "afternoon3_chain.csv")
 
 # ╔═╡ 7738b67e-2778-469a-a4b9-4f3bdcf5f9d4
 no_hydrolysis = simulate_chain(with(params; hydrolysis=0); initial_length=10, initial_T=10,
-							   t_end=task1.duration, sample_dt=0.2, seed=task1.seed)
+							   t_end=task1.duration, sample_dt=0.2, seed=task1.seed);
 
 # ╔═╡ b0217945-879b-4ffe-ba8b-e2cdf9740e72
 let
@@ -247,35 +382,12 @@ end
 plot(no_hydrolysis.t, no_hydrolysis.length; color="#5d6875", label="length, no hydrolysis",
 	 xlabel="Time (model units)", ylabel="Subunits", size=(760, 260), margin=4Plots.mm)
 
-# ╔═╡ f016d914-e90f-4693-aa5b-ec303f44e53c
-md"""
-### Task 4 — One parameter, several independent runs
-
-Change the hydrolysis rate, keeping the other inputs of Task 1 fixed, and compare several independent trajectories. Each run is summarized by its number of substantial collapses (your definition from Task 2) per unit time. Predict first.
-"""
-
-# ╔═╡ 92ea1e2b-6ac8-43c1-bc64-2fb965b12b37
-md"""
-✏️ **My prediction for a faster / slower hydrolysis:** ...
-"""
-
-# ╔═╡ 540ea6d9-0dc2-4a32-91b8-db5851f11268
-@bind task4 confirm(PlutoUI.combine() do Child
-	md"""
-	| | |
-	|:---|:---|
-	| hydrolysis rates to compare | $(Child(:hs, MultiCheckBox([0.1, 0.3, 0.5, 1.0, 2.0, 5.0]; default=[0.3, 1.0, 2.0]))) |
-	| runs per rate | $(Child(:runs, Slider(3:12; default=6, show_value=true))) |
-	| duration (model time) | $(Child(:duration, Slider([100, 150, 250, 500]; default=150, show_value=true))) |
-	"""
-end; label="Run comparison")
-
 # ╔═╡ ce031d1a-18b2-4a93-a69b-eb4e700b4f10
 hydrolysis_runs = Dict(h => [simulate_chain(with(params; hydrolysis=h); initial_length=10, initial_T=10,
 										   t_end=task4.duration, sample_dt=0.2, seed=100 + i,
 										   record_snapshots=false)
 							 for i in 1:task4.runs]
-					   for h in sort(task4.hs))
+					   for h in sort(task4.hs));
 
 # ╔═╡ ee5ec441-b878-4359-b261-fde03fcd2af7
 let
@@ -317,46 +429,6 @@ end
 # ╔═╡ 54f88495-f683-4642-997c-32ab54af66ca
 hydrolysis_figure isa Plots.Plot ?
 	DownloadButton(repr(MIME("image/png"), hydrolysis_figure), "afternoon3_hydrolysis_comparison.png") : md""
-
-# ╔═╡ af94f474-f6a7-46d4-b34c-7ba5fa929e64
-md"""
-## 4. Validate, then discuss
-
-**Validation.** The no-hydrolysis control of Task 3 must pass both checks. Then explain why a hydrolysis rate ``h`` for the *entire chain* would represent a different model from ``h`` *per T*: what would happen to the total hydrolysis rate as the chain grows?
-
-**Discuss the abstraction.** Which questions become accessible with subunit chemistry? What features of the real cap, lateral bonds and protofilament structure are missing? Would simply changing the number 1 to 13 add these interactions? Name one observation that might require a more detailed model. A thirteen-protofilament model is outside the core workload.
-
-**Optional code reading.** Open `src/MTLab.jl` and find the function `event_rates!`: its five lines are the five possible events. Explain why hydrolysis has total rate `p.hydrolysis * s.nT`. No engine edits are required.
-"""
-
-# ╔═╡ cef25975-99a5-4aa3-8c16-4f9206855ae0
-md"""
-✏️ **My answers**
-
-* ``h`` per T versus ``h`` for the whole chain: ...
-* New question made accessible by subunit chemistry: ...
-* One aspect still missing: ...
-"""
-
-# ╔═╡ 7ddc033e-7d77-403e-9d74-3d73a19a3268
-md"""
-## Minimum output
-
-* A length/cap figure (Task 2) and a controlled comparison (Task 4), with their download buttons.
-* A sentence describing the new question made accessible by retaining subunit chemistry, and one aspect still missing.
-* The data of the baseline run, with its rates and random seed, can be saved for your report:
-"""
-
-# ╔═╡ 425466a4-23ce-48a0-94f6-d85686659e4e
-DownloadButton(chain_csv(baseline), "afternoon3_chain.csv")
-
-# ╔═╡ f4ec5bb6-e87e-4ab3-8500-7ce19dc44777
-let
-	home = notebook_link(joinpath(@__DIR__, "..", "Notebook.pluto.jl"), "Back to the course home page")
-	next = notebook_link(joinpath(@__DIR__, "04_two_ends_and_treadmilling.pluto.jl"),
-						 "Next: afternoon 4 — two dynamic ends and treadmilling")
-	HTML("<hr>" * home.content * next.content)
-end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -1693,46 +1765,51 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─6d91ad34-6dd2-4bae-b21f-6230cd77774b
-# ╟─9ea97883-fbf2-411d-aa4c-e970aa4bb45f
-# ╠═87e82f96-7334-4913-9830-491152418d9d
-# ╠═77342ba3-bac1-4655-a719-3b43eedb3412
 # ╟─277bd65c-01cb-4eef-824d-30dc8e31362d
 # ╟─fbc22ccd-c5d0-433d-81f8-7c3d699054dd
 # ╟─c87f492a-e641-4e8d-8bc8-6c580aad88ff
 # ╟─c17762bb-b8b7-43ab-8503-48da1775d07d
 # ╟─9297f8f7-bf8f-41b8-af44-87047147288b
 # ╟─7f6f575f-a785-465d-bae9-30493f28c530
-# ╟─4a614bbe-eac5-4e80-915d-bac3fbae4553
 # ╟─f71775db-3073-48af-9c8b-57b9f372a10e
+# ╟─b3fbee7b-1a0c-44d4-b7ad-d5b53c25b782
 # ╟─09cf7dc1-119d-4f6a-a370-23c4d8a2525e
 # ╟─c8f8daff-832b-4aac-aa1a-7211dd851195
 # ╠═b57f14d7-3c89-42d8-a196-f5117d802256
 # ╟─1ff552ad-79d1-475a-bc78-d28836795272
 # ╟─7f51b688-21f1-40ff-bb2c-88ff4ae31bd9
 # ╟─d8265680-7d36-4ebe-8d44-5ec9dc7b14f0
-# ╟─79174ba3-2a7e-4007-95f9-56c850aab2ed
-# ╟─7ea7dd83-287d-4579-bbd2-f9514356f3e4
+# ╟─97e7e182-40a3-4bc6-9554-7ea169e72cd3
 # ╟─eab2734e-a1b9-4abb-908a-5195150981b7
 # ╟─8960d04f-8943-4676-8f6e-0528ed10747d
 # ╟─e8529143-5741-4c5b-8f83-892b2f55e894
 # ╟─40d42932-b32f-4e6c-be41-867a14b1a667
 # ╟─15a62ef8-db30-4548-8b36-41154da0922d
 # ╠═e8c7b841-7eab-4aaa-a696-4409758ad4fa
+# ╟─4c61a2be-46b1-4f2c-b085-42ab9f53c3d5
 # ╟─02754034-18b9-40a9-a4a2-eb737eb6aa90
-# ╟─7738b67e-2778-469a-a4b9-4f3bdcf5f9d4
 # ╟─b0217945-879b-4ffe-ba8b-e2cdf9740e72
 # ╟─9798f05e-f49a-4e68-a52a-31fb9384471e
+# ╟─6040688d-18e9-48f0-95bc-d97fde7e647a
 # ╟─f016d914-e90f-4693-aa5b-ec303f44e53c
 # ╠═92ea1e2b-6ac8-43c1-bc64-2fb965b12b37
 # ╟─540ea6d9-0dc2-4a32-91b8-db5851f11268
-# ╟─ce031d1a-18b2-4a93-a69b-eb4e700b4f10
 # ╟─ee5ec441-b878-4359-b261-fde03fcd2af7
 # ╟─7b6069d0-e01d-4cb0-b5d9-0d9905638e0a
 # ╟─54f88495-f683-4642-997c-32ab54af66ca
+# ╟─d3273f13-8f8f-47bd-9933-f56d6e3fa9a3
 # ╟─af94f474-f6a7-46d4-b34c-7ba5fa929e64
 # ╠═cef25975-99a5-4aa3-8c16-4f9206855ae0
 # ╟─7ddc033e-7d77-403e-9d74-3d73a19a3268
 # ╟─425466a4-23ce-48a0-94f6-d85686659e4e
 # ╟─f4ec5bb6-e87e-4ab3-8500-7ce19dc44777
+# ╟─87e82f96-7334-4913-9830-491152418d9d
+# ╟─77342ba3-bac1-4655-a719-3b43eedb3412
+# ╟─4a614bbe-eac5-4e80-915d-bac3fbae4553
+# ╟─79174ba3-2a7e-4007-95f9-56c850aab2ed
+# ╟─7ea7dd83-287d-4579-bbd2-f9514356f3e4
+# ╟─7738b67e-2778-469a-a4b9-4f3bdcf5f9d4
+# ╟─ce031d1a-18b2-4a93-a69b-eb4e700b4f10
+# ╟─9ea97883-fbf2-411d-aa4c-e970aa4bb45f
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

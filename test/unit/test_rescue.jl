@@ -1,7 +1,7 @@
 using Test, Random, Statistics
 include(joinpath(@__DIR__, "..", "support", "load.jl"))
 
-@testset "Afternoon 5b: kymographs and rescue at exchange sites" begin
+@testset "Afternoon 4: kymographs and rescue at exchange sites" begin
 
 @testset "a traced sawtooth becomes growth and shrinkage rows" begin
     # Arrange: seed at col 10; grow 20 px in 40 rows, shrink back in 2 rows, pause, regrow.

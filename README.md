@@ -9,11 +9,10 @@ Last week you watched microtubules grow and shrink under the microscope. This we
 | 1 | Can measured speeds and random switching produce plausible trajectories? | `00_start_here`, then `01_randomness_and_switching` |
 | 2 | How well does this description summarize the experimental data? | `02_connect_to_experiments` |
 | 3 | Can switching emerge from subunit chemistry? | `03_subunits_and_hydrolysis` |
-| 4 | Can nearly constant length coexist with material flow? | `04_two_ends_and_treadmilling` |
-| 5 | What question can we answer with one controlled comparison? | `05_your_investigation` |
-| 5b | Real microtubules: from a movie to a model (Mireia Andreu-Carbó's movies, then the papers of Schaer et al. 2023 and Andreu-Carbó et al. 2022) | `05b_rescue_rate_or_place` |
+| 4 | Real microtubules: from a movie to a model (Mireia Andreu-Carbó's movies, then the papers of Schaer et al. 2023 and Andreu-Carbó et al. 2022) | `04_rescue_rate_or_place` |
+| 5 | Can nearly constant length coexist with material flow? | `05_two_ends_and_treadmilling` |
 
-All notebooks are reachable from the course home page, `Notebook.pluto.jl`. Part II of afternoon 5b also needs the kymographs cropped from the papers (folder `data/kymographs_paper/`): they are published figures, so they are not on this page; the instructor gives them to you.
+All notebooks are reachable from the course home page, `Notebook.pluto.jl`. Part II of afternoon 4 also needs the kymographs cropped from the papers (folder `data/kymographs_paper/`): they are published figures, so they are not on this page; the instructor gives them to you.
 
 ---
 
@@ -59,7 +58,7 @@ This takes a minute or two. Leave Julia with `exit()`.
 
 On this GitHub page, click the green **Code** button, then **Download ZIP**. Unzip it somewhere easy to find, for example in your *Documents* folder.
 
-Keep the whole folder together: the notebooks load the course code from `src/` and the data from `data/`.
+> **Keep the course folder as it is.** Do not move, rename or reorganize its files and folders: each notebook loads the course code from `src/` and the data from `data/`, starting from its own place. A notebook moved to another folder stops working. To save or share your work, copy the whole folder.
 
 *(If you know git, you can instead run `git clone` with the address shown under **Code**.)*
 
@@ -115,10 +114,10 @@ Folder contents:
 
 * `Notebook.pluto.jl` — course home page.
 * `notebooks/` — course guide (`00`) and the five afternoons (`01`–`05`); the student manual is merged into them.
-* `notebooks/05b_rescue_rate_or_place.pluto.jl` — afternoon 5b, real microtubules. Part I: from Mireia Andreu-Carbó's movies to kymographs (lines detected automatically and corrected by the students; kymographs traced by hand), rates and model A; then 46 ready-made kymographs with an automatic tracing to check and correct; then the students' own movies (kept with all their traces and seed positions in `data/movies/`, git-ignored). Part II: the papers of Schaer et al. 2023 and Andreu-Carbó et al. 2022, with the six kymographs of Fig. 2A–C of the first one and a reference tracing to correct. Part III: model B, rescue at exchange sites, presented as the afternoon 3 chain with three changes. On every kymograph a dashed line marks the end of the seed; the students move it and press *Set seed*. The notebook exports a segment table for notebook 02.
+* `notebooks/04_rescue_rate_or_place.pluto.jl` — afternoon 4, real microtubules. Part I: from Mireia Andreu-Carbó's movies to kymographs (lines detected automatically and corrected by the students; kymographs traced by hand), rates and model A; then 41 ready-made kymographs with a reference tracing (traced by hand) to check and correct; then the students' own movies (kept with all their traces and seed positions in `data/movies/`, git-ignored). Part II: the papers of Schaer et al. 2023 and Andreu-Carbó et al. 2022, with the six kymographs of Fig. 2A–C of the first one and a reference tracing to correct. Part III: model B, rescue at exchange sites, presented as the afternoon 3 chain with three changes. On every kymograph a dashed line marks the end of the seed; the students move it and press *Set seed*. The notebook exports a segment table for notebook 02.
 * `src/MTLab.jl` — the two teaching models (effective switching model; exact Gillespie T/D chain) and the analysis helpers. Plain Julia, standard library only.
-* `src/Schematics.jl` — SVG schematics; `src/Widgets.jl` — the ◀ previous / next ▶ stepper and the click tool for kymographs; `src/Movies.jl` — TIF stack reader, microtubule detection, kymographs and PNG encoding (standard library only); `src/Experiment.jl` — the experiment designer of afternoon 5.
-* `data/` — the synthetic fallback segment table (clearly labeled, not experimental) and the empty template for students' own kymograph measurements; `test_movie/` (two movies) and `kymographs_movies/` (46 kymographs, their calibration and an automatic tracing) by Mireia Andreu-Carbó, University of Geneva, under CC BY 4.0 (see the README in each folder); `kymographs_paper/` (git-ignored) holds the kymographs cropped from the papers, with their calibration and reference tracing; it is given to the students separately.
+* `src/Schematics.jl` — SVG schematics; `src/Widgets.jl` — the ◀ previous / next ▶ stepper and the click tool for kymographs; `src/Movies.jl` — TIF stack reader, microtubule detection, kymographs and PNG encoding (standard library only).
+* `data/` — the synthetic fallback segment table (clearly labeled, not experimental) and the empty template for students' own kymograph measurements; `test_movie/` (two movies) and `kymographs_movies/` (41 kymographs, their calibration, seed positions and a reference tracing traced by hand) by Mireia Andreu-Carbó, University of Geneva, under CC BY 4.0 (see the README in each folder); `kymographs_paper/` (git-ignored) holds the kymographs cropped from the papers, with their calibration and reference tracing; it is given to the students separately.
 * `figures/` — Figure 1 of the original manual.
 * `test/` — test suite.
 
@@ -132,7 +131,7 @@ julia --project=. test/runtests.jl unit               # models, analysis, schema
 julia --project=. test/runtests.jl e2e                # runs every notebook headlessly (~2.5 min)
 ```
 
-The unit tests check deterministic limits, exact length/end-count bookkeeping, seeded regrowth and absorbing extinction, Poisson addition and exponential hydrolysis statistics, the Dogterom–Leibler mean length, the treadmilling fluxes and synthetic-data estimates of the instructor guide, the predictable controls of afternoon 5, and for afternoon 5b the rescue-at-exchange-sites model, the TIFF reader, microtubule detection, kymographs, seed estimate and the click tool. The end-to-end tests open every notebook (afternoon 5 from each starting point with a written prediction, afternoon 5b with a synthetic movie and saved traces) and fail on any cell error or failed text interpolation.
+The unit tests check deterministic limits, exact length/end-count bookkeeping, seeded regrowth and absorbing extinction, Poisson addition and exponential hydrolysis statistics, the Dogterom–Leibler mean length, the treadmilling fluxes and synthetic-data estimates of the instructor guide, and for afternoon 4 the rescue-at-exchange-sites model, the TIFF reader, microtubule detection, kymographs, seed estimate and the click tool. The end-to-end tests open every notebook (afternoon 4 with a synthetic movie and saved traces) and fail on any cell error or failed text interpolation.
 
 **Editing notebooks.** Close a notebook in Pluto before editing its file with another tool: Pluto rewrites the file when it saves.
 

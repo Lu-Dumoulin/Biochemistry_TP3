@@ -13,31 +13,34 @@ begin
 	using .Schematics: course_map_schematic, levels_schematic, notebook_link
 end
 
-# ╔═╡ 67f86546-925a-424c-b111-3c5e8e56ee0a
-TableOfContents()
-
 # ╔═╡ 0f0270f6-96d2-4224-bcf1-f7a6a5dad9a2
 WideCell(md"""
 # From microtubule experiments to stochastic models
 
 **Biochemistry practical course for 3rd-year Bachelor students — University of Geneva — November 2026**
 
-Last week you observed microtubules grow and shrink. This week you will ask how much of that behavior can be understood with a simplified computer model. You will first describe growth and shrinkage through measured speeds and switching frequencies. You will then replace those prescribed switches by the addition, loss and chemical aging of individual subunits. Finally, you will allow both ends to exchange subunits and investigate how a filament can maintain approximately the same length while its material turns over.
+Last week you observed microtubules grow and shrink. This week you will ask how much of that behavior can be understood with a simplified computer model. You will first describe growth and shrinkage through measured speeds and switching frequencies. You will then replace those prescribed switches by the addition, loss and chemical aging of individual subunits, and test the first description on real microtubules filmed under the microscope. Finally, you will allow both ends to exchange subunits and investigate how a filament can maintain approximately the same length while its material turns over.
 
-The goal is to learn how to **formulate, simulate and question a model**. This is not a programming course: no previous Julia or Gillespie-algorithm knowledge is assumed, and code length earns no credit. A carefully interpreted negative result can be excellent work.
+The goal is to learn how to **formulate, simulate and question a model**. You will not be programming: everything runs as supplied, and no Julia or Gillespie-algorithm knowledge is needed. You move sliders, press buttons, write predictions and interpret figures. A carefully interpreted negative result can be excellent work.
 
 This page is the entry point of the course. Each section below summarizes one afternoon and links to its notebook.
+""")
+
+# ╔═╡ 18a06dca-9e11-4b25-8092-e25636c1560b
+WideCell(md"""
+!!! warning "Keep the course folder as it is"
+    Do not move, rename or reorganize the files and folders of the course. Each notebook finds the course code (`src/`) and the data (`data/`) from its own place in the folder: a notebook moved elsewhere stops working. Open the notebooks from this page (or with `Pluto.run(notebook="notebooks/...")`). To save or share your work, copy the **whole** folder.
 """)
 
 # ╔═╡ 04fd0cef-7ad8-4362-8343-78a9cfbf4045
 WideCell(md"""
 ## 0. Course overview
 
-Five afternoons of about 3.5 hours, in pairs; one short individual report at the end. Each afternoon asks one question and uses one level of description. The model becomes more detailed from afternoon 1 to 4; on afternoon 5 you choose.
+Five afternoons of about 3.5 hours, in pairs; one short individual report at the end. Each afternoon asks one question and uses one level of description. The model becomes more detailed from afternoon 1 to 3; afternoon 4 tests the model of afternoons 1–2 on real microtubules from microscope movies; afternoon 5 returns to the T/D chain of afternoon 3, with two dynamic ends.
 
 $(course_map_schematic())
 
-The two models describe the same filament with different detail. The *switching model* keeps only the length and a growing/shrinking label; the *T/D chain* keeps individual GTP-like (T) and GDP-like (D) subunits. Neither simulates the thirteen protofilaments of a real microtubule.
+From the simplest description to the real object: the *switching model* (afternoons 1–2) keeps only the length and a growing/shrinking label; the *T/D chain* (afternoons 3 and 5) keeps individual GTP-like (T) and GDP-like (D) subunits; a real microtubule has thirteen protofilaments, which no model here simulates, and is seen in the movies of afternoon 4.
 
 $(levels_schematic())
 """)
@@ -100,7 +103,7 @@ notebook_link(joinpath(@__DIR__, "notebooks", "03_subunits_and_hydrolysis.pluto.
 
 # ╔═╡ 44367414-77e8-4e2e-adda-a192fb8f100b
 WideCell(md"""
-## Afternoon 4 — Two dynamic ends and treadmilling
+## Afternoon 5 — Two dynamic ends and treadmilling
 
 **Question:** can a nearly constant length coexist with a continuous flow of material through the filament?
 
@@ -111,33 +114,19 @@ The seed is removed: both ends add and lose subunits with their own rates, and a
 """)
 
 # ╔═╡ 296f3952-c3c1-44d4-943d-c7c2a1a194fa
-notebook_link(joinpath(@__DIR__, "notebooks", "04_two_ends_and_treadmilling.pluto.jl"), "Afternoon 4 (notebook 04)")
-
-# ╔═╡ acad59ec-e4f4-4e46-8ac7-8640d7fc4fc2
-WideCell(md"""
-## Afternoon 5 — Your small investigation
-
-**Question:** what can you answer with **one** controlled comparison?
-
-In pairs, choose one question and discuss its feasibility with the instructor within the first 20 minutes. Examples: does hydrolysis affect the frequency of substantial collapses? Can similar mean lengths hide very different turnover? Does the initial fragment length affect survival? How does the observation interval change the apparent duration of growth episodes?
-
-Write a prediction before running. State the one input you change, the inputs you hold fixed, the observable and its window, the number of independent runs, and a control with a predictable outcome. The afternoon ends with short presentations.
-
-* **Minimum output:** two or three figures that answer your question, a short explanation of their uncertainty, and one limitation or alternative interpretation.
-""")
-
-# ╔═╡ 0edd324f-4721-4462-9f51-50bd01f99929
-notebook_link(joinpath(@__DIR__, "notebooks", "05_your_investigation.pluto.jl"), "Afternoon 5 (notebook 05)")
+notebook_link(joinpath(@__DIR__, "notebooks", "05_two_ends_and_treadmilling.pluto.jl"), "Afternoon 5 (notebook 05)")
 
 # ╔═╡ 0f37b6ff-af2a-46f6-b7bc-579c8e690677
 WideCell(md"""
-### Afternoon 5b — Real microtubules: from a movie to a model
+## Afternoon 4 — Real microtubules: from a movie to a model
 
-Build kymographs from microscope movies of Mireia Andreu-Carbó (University of Geneva), measure the rates as in afternoon 2, and test model A on real microtubules: first with a few kymographs traced by hand, then with 46. Then compare with two papers of the University of Geneva on the motor kinesin-1, and, optionally, with their model of rescue at exchange sites along the shaft.
+**Question:** do real microtubules behave like the model of afternoons 1–2?
+
+Build kymographs from microscope movies of Mireia Andreu-Carbó (University of Geneva), measure the rates as in afternoon 2, and test model A on real microtubules: first with a few kymographs traced by hand, then with 41. Then compare with two papers of the University of Geneva on the motor kinesin-1, and, optionally, with their model of rescue at exchange sites along the shaft.
 """)
 
 # ╔═╡ ac8949ee-d8d6-48e9-9532-6f31d5dd28b9
-notebook_link(joinpath(@__DIR__, "notebooks", "05b_rescue_rate_or_place.pluto.jl"), "Afternoon 5b (notebook 05b)")
+notebook_link(joinpath(@__DIR__, "notebooks", "04_rescue_rate_or_place.pluto.jl"), "Afternoon 4 (notebook 04)")
 
 # ╔═╡ 2a168fea-2bc7-4575-adc4-9eade3d9c3e1
 WideCell(md"""
@@ -152,6 +141,9 @@ Submit an individual report of about 3–4 pages (English or French), the notebo
 | Interpretation, limits and connection to experiments | 25 % |
 | Clear figures, reproducibility and transparent AI use | 15 % |
 """)
+
+# ╔═╡ 67f86546-925a-424c-b111-3c5e8e56ee0a
+TableOfContents()
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -506,10 +498,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 """
 
 # ╔═╡ Cell order:
-# ╟─e8b7dd8b-9349-4ad9-9556-f0eeafc33b20
-# ╟─67f86546-925a-424c-b111-3c5e8e56ee0a
-# ╟─a538286d-85fb-4992-a41a-0cf7ff710e3c
 # ╟─0f0270f6-96d2-4224-bcf1-f7a6a5dad9a2
+# ╟─18a06dca-9e11-4b25-8092-e25636c1560b
 # ╟─04fd0cef-7ad8-4362-8343-78a9cfbf4045
 # ╟─df81a72d-d43b-4956-aafa-766237a57dec
 # ╟─dc77bb30-b045-48b4-9a9a-f8706eb1d943
@@ -519,12 +509,13 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─35f2ef3a-bed8-4220-8abb-bcb19510df91
 # ╟─fac2eb03-f029-4aa5-9702-4808adadd4aa
 # ╟─8dfe2e4c-7c7d-482f-a5eb-8b4c94d14786
-# ╟─44367414-77e8-4e2e-adda-a192fb8f100b
-# ╟─296f3952-c3c1-44d4-943d-c7c2a1a194fa
-# ╟─acad59ec-e4f4-4e46-8ac7-8640d7fc4fc2
-# ╟─0edd324f-4721-4462-9f51-50bd01f99929
 # ╟─0f37b6ff-af2a-46f6-b7bc-579c8e690677
 # ╟─ac8949ee-d8d6-48e9-9532-6f31d5dd28b9
+# ╟─44367414-77e8-4e2e-adda-a192fb8f100b
+# ╟─296f3952-c3c1-44d4-943d-c7c2a1a194fa
 # ╟─2a168fea-2bc7-4575-adc4-9eade3d9c3e1
+# ╟─e8b7dd8b-9349-4ad9-9556-f0eeafc33b20
+# ╟─a538286d-85fb-4992-a41a-0cf7ff710e3c
+# ╟─67f86546-925a-424c-b111-3c5e8e56ee0a
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

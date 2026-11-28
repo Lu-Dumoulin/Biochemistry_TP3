@@ -73,56 +73,56 @@ fmt(x) = string(round(x; digits=1))
     levels_schematic()
 
 The same filament at three levels of description: the real lattice, the T/D chain of
-afternoons 3–4, and the length-plus-state description of afternoons 1–2.
+afternoons 3 and 5, and the length-plus-state description of afternoons 1–2.
 """
 function levels_schematic()
     b = IOBuffer()
-    # Panel 1: side view of a few protofilaments on a seed, ragged plus end with a GTP cap.
-    print(b, """<text class="title" x="20" y="24">Microtubule</text>
-    <text class="small muted" x="20" y="40">13 protofilaments: not simulated here</text>
-    <rect class="seed" x="20" y="62" width="34" height="88" rx="3"/>
-    <text class="small" x="22" y="168">seed</text>
-    <text class="small" x="8" y="110">−</text>""")
+    # Panel 1: length and a growing/shrinking label.
+    print(b, """<text class="title" x="20" y="24">Length + state</text>
+    <text class="small muted" x="20" y="40">afternoons 1–2: speeds and switches</text>
+    <rect class="seed" x="20" y="98" width="24" height="22" rx="3"/>
+    <line class="ink" x1="44" y1="109" x2="160" y2="109" stroke-width="6" stroke-linecap="round"/>
+    <path class="axis" d="M44,130 v6 h116 v-6"/>
+    <text x="96" y="152">L</text>
+    <line class="G" x1="168" y1="100" x2="198" y2="100" stroke-width="2" marker-end="url(#lv-G)"/>
+    <text class="small" x="166" y="90">G: +v_g</text>
+    <line class="S" x1="198" y1="120" x2="168" y2="120" stroke-width="2" marker-end="url(#lv-S)"/>
+    <text class="small" x="166" y="136">S: −v_s</text>""")
+
+    # Panel 2: one-dimensional T/D chain on a seed.
+    chain = "DDDDDTDDTTT"
+    print(b, """<text class="title" x="270" y="24">T/D chain</text>
+    <text class="small muted" x="270" y="40">afternoons 3 and 5: subunit events</text>
+    <rect class="seed" x="270" y="98" width="24" height="22" rx="3"/>""")
+    for (i, s) in enumerate(chain)
+        print(b, """<rect class="$s" x="$(296 + (i - 1) * 18)" y="98" width="16" height="22" rx="3"/>""")
+    end
+    print(b, """<text class="small" x="270" y="80">+ end: add T, or lose the end subunit</text>
+    <text class="small" x="270" y="146">hydrolysis T → D, rate h per T</text>
+    <rect class="T" x="270" y="160" width="10" height="10" rx="2"/><text class="small" x="284" y="169">T (GTP-like)</text>
+    <rect class="D" x="370" y="160" width="10" height="10" rx="2"/><text class="small" x="384" y="169">D (GDP-like)</text>""")
+
+    # Panel 3: side view of a few protofilaments on a seed, ragged plus end with a GTP cap.
+    print(b, """<text class="title" x="530" y="24">Real microtubule</text>
+    <text class="small muted" x="530" y="40">13 protofilaments; afternoon 4: movies</text>
+    <rect class="seed" x="530" y="62" width="34" height="88" rx="3"/>
+    <text class="small" x="532" y="168">seed</text>
+    <text class="small" x="518" y="110">−</text>""")
     row_lengths = (11, 13, 12, 10, 12)
     for (r, nr) in enumerate(row_lengths), c in 1:nr
-        x = 58 + (c - 1) * 15 + (isodd(r) ? 0 : 6)
+        x = 568 + (c - 1) * 15 + (isodd(r) ? 0 : 6)
         y = 64 + (r - 1) * 17
         state = c > nr - 3 ? "T" : "D"
         print(b, """<rect class="$state" x="$x" y="$y" width="13" height="14" rx="3"/>""")
     end
-    print(b, """<text class="small" x="262" y="110">+</text>
-    <text class="small" x="196" y="168">GTP cap</text>""")
+    print(b, """<text class="small" x="772" y="110">+</text>
+    <text class="small" x="706" y="168">GTP cap</text>""")
 
-    # Panel 2: one-dimensional T/D chain on a seed.
-    chain = "DDDDDTDDTTT"
-    print(b, """<text class="title" x="300" y="24">T/D chain</text>
-    <text class="small muted" x="300" y="40">afternoons 3–4: subunit events</text>
-    <rect class="seed" x="300" y="98" width="24" height="22" rx="3"/>""")
-    for (i, s) in enumerate(chain)
-        print(b, """<rect class="$s" x="$(326 + (i - 1) * 18)" y="98" width="16" height="22" rx="3"/>""")
-    end
-    print(b, """<text class="small" x="300" y="80">+ end: add T, or lose the end subunit</text>
-    <text class="small" x="300" y="146">hydrolysis T → D, rate h per T</text>
-    <rect class="T" x="300" y="160" width="10" height="10" rx="2"/><text class="small" x="314" y="169">T (GTP-like)</text>
-    <rect class="D" x="400" y="160" width="10" height="10" rx="2"/><text class="small" x="414" y="169">D (GDP-like)</text>""")
-
-    # Panel 3: length and a growing/shrinking label.
-    print(b, """<text class="title" x="560" y="24">Length + state</text>
-    <text class="small muted" x="560" y="40">afternoons 1–2: speeds and switches</text>
-    <rect class="seed" x="560" y="98" width="24" height="22" rx="3"/>
-    <line class="ink" x1="584" y1="109" x2="700" y2="109" stroke-width="6" stroke-linecap="round"/>
-    <path class="axis" d="M584,130 v6 h116 v-6"/>
-    <text x="636" y="152">L</text>
-    <line class="G" x1="708" y1="100" x2="738" y2="100" stroke-width="2" marker-end="url(#lv-G)"/>
-    <text class="small" x="706" y="90">G: +v_g</text>
-    <line class="S" x1="738" y1="120" x2="708" y2="120" stroke-width="2" marker-end="url(#lv-S)"/>
-    <text class="small" x="706" y="136">S: −v_s</text>""")
-
-    # "Less detail" arrows between panels.
+    # From the simplest description to the real object.
     print(b, """<line class="axis" x1="20" y1="200" x2="760" y2="200" marker-end="url(#lv-ink)"/>
-    <text class="small muted" x="390" y="192" text-anchor="middle">keep less detail</text>""")
+    <text class="small muted" x="390" y="192" text-anchor="middle">more detail</text>""")
     return svg(780, 220, markers("lv") * String(take!(b));
-               label="Three levels of description of a microtubule")
+               label="Three levels of description of a microtubule, from the simplest to the real one")
 end
 
 # Deterministic example trajectory used by the kymograph schematic:
@@ -252,8 +252,8 @@ function course_map_schematic()
         ("Randomness", "and switching", "switching model", "fG"),
         ("Connect to", "experiments", "switching + data", "fG"),
         ("Subunits and", "hydrolysis", "T/D chain, 1 end", "T"),
+        ("Real", "microtubules", "movies + model A", "fG"),
         ("Two ends and", "treadmilling", "T/D chain, 2 ends", "T"),
-        ("Your own", "investigation", "your choice", "D"),
     ]
     b = IOBuffer()
     for (i, (line1, line2, model, color)) in enumerate(afternoons)
@@ -497,7 +497,7 @@ end
 """
     rescue_models_schematic()
 
-The two descriptions of rescue compared in afternoon 5b: a constant rescue rate anywhere
+The two descriptions of rescue compared in afternoon 4: a constant rescue rate anywhere
 (Dogterom–Leibler, afternoons 1–2) versus rescue only at exchanged sites along the shaft
 (Schaer et al. 2023), which kinesin-1 creates by damaging the lattice.
 """

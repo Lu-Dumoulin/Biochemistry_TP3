@@ -38,11 +38,11 @@ end
 
 # ╔═╡ edb895ef-b25e-4f0b-8fce-b4f696a43897
 md"""
-# Afternoon 5b — Real microtubules: from a movie to a model
+# Afternoon 4 — Real microtubules: from a movie to a model
 
 **Question:** do real microtubules behave like the model of afternoons 1–2 (model A: growth, shrinkage, and random switching at constant rates)? You start from a microscope movie, build kymographs, measure the rates, and test model A with them. Then you compare with what two papers of the University of Geneva found when a motor protein, kinesin-1, walks on the microtubules.
 
-* **Part I — Mireia's movies.** 1. From a movie to kymographs. 2. Rates and model A. 3. All 46 kymographs of three movies. 4. Your own movies.
+* **Part I — Mireia's movies.** 1. From a movie to kymographs. 2. Rates and model A. 3. All 41 kymographs of three movies. 4. Your own movies.
 * **Part II — The papers.** 5. The papers in plain words. 6. Their kymographs, analysed in the same way.
 * **Part III — A second model.** Rescue at a constant rate, or at a place on the shaft?
 
@@ -52,9 +52,6 @@ Choose what you explore, and how far: the parts build on each other, but you do 
 
 *Movies: Mireia Andreu-Carbó, University of Geneva (2020), CC BY 4.0. Paper kymographs: cropped from the published figures (course data, not on GitHub).*
 """
-
-# ╔═╡ 66cd5e7e-ad3b-485d-a8ed-c8c335ac39f3
-TableOfContents(title="Afternoon 5b")
 
 # ╔═╡ c0fecf3e-5199-41ce-9246-ca579dd2f252
 # A wide notebook: kymographs, tables and figures side by side.
@@ -68,7 +65,7 @@ md"""
 
 ## 1. From a movie to kymographs
 
-**Mireia Andreu-Carbó** (Department of Biochemistry, University of Geneva) recorded these movies on 23 July 2020: microtubules growing from seeds attached to the glass, with 6 µM fluorescent tubulin and 100 mM KCl, **without motors**; one image every 3 s for about 14 min; 0.11 µm per pixel.
+**Mireia Andreu-Carbó** (Department of Biochemistry, University of Geneva) recorded these movies on 23 July 2020 (TIRF microscopy, 37 °C): microtubules growing from seeds attached to the glass, with 6 µM fluorescent tubulin and 100 mM KCl, **without motors**; one image every 3 s for about 14 min; 0.11 µm per pixel.
 
 A **kymograph** is a picture of one microtubule over time: take the intensity along a line drawn on the microtubule, in every frame, and stack these lines from top to bottom. Growth then appears as a slanted edge, a shrinkage as an almost horizontal one.
 
@@ -78,9 +75,14 @@ A **kymograph** is a picture of one microtubule over time: take the intensity al
 4. **Trace 2 or 3 kymographs by hand**, then go on to part 2.
 """
 
+# ╔═╡ ab02e5df-1fb4-434d-9b1b-f298b03968ce
+md"""
+*Your own movie (part 4):* upload it here $(@bind movie_upload FilePicker()), or copy it into `data/movies/` and press $(@bind movie_refresh CounterButton("Refresh the list")). **If it does not appear in the menu, reload the page** (F5, or Cmd+R on a Mac).
+"""
+
 # ╔═╡ c3e71451-a4dc-4e3e-95a4-e8045d5a8121
 md"""
-**Lines.** This is the brightest value of each pixel over the whole movie: each microtubule appears at its longest. The proposed lines are a first guess (microtubules that slide or touch another one are left out). Click a pair of points per microtubule: **first at the end that does not grow** (the seed, green square), **then past the furthest tip**. Leave out microtubules that cross another one, touch another one, or leave the image. *Undo last click* and *Clear* correct the lines.
+**Lines.** This is the brightest value of each pixel over the whole movie: each microtubule appears at its longest. The proposed lines are a first guess (microtubules that slide or touch another one are left out). Click a pair of points per microtubule: **first at the end that does not grow** (the seed, green square), **then past the furthest tip**. Leave out microtubules that cross another one, touch another one, or leave the image. *Undo last click* and *Clear* correct the lines. **Correct the lines before tracing:** a trace belongs to its line, so moving or redrawing a line afterwards loses its trace.
 """
 
 # ╔═╡ 908048b0-6aa4-4ae1-af13-d0687b1b87df
@@ -103,6 +105,19 @@ question_box(md"""
 # ╔═╡ 4d8bd3fe-67de-488f-b233-0d72bc22ef01
 md"""
 ✏️ **Part 1 notes.** Kymographs traced: ... Least certain corners: ... Least precise rate, and why: ...
+"""
+
+# ╔═╡ 8ac37efb-26fd-41f3-83f1-0b710b7bdceb
+md"""
+!!! info "Ask yourself — part 1"
+    *(answer in your notes)*
+
+    * **Rescue, or back to the seed?**
+        * *The seed is hardly visible: where did you put the dashed line, and how sure are you?*
+    * **Shrinkage, or just fading?**
+        * *Does the whole microtubule get dimmer, or does the tip move back?*
+    * **Which of your corners are the least certain?**
+        * *How many rows (3 s each) does a shrinkage last?*
 """
 
 # ╔═╡ 0248ddaf-fc17-429d-9db1-bdf34f042c87
@@ -135,13 +150,26 @@ md"""
 ...
 """
 
+# ╔═╡ 68f0972a-43f5-4b56-9758-bb2347f1cf38
+md"""
+!!! info "Ask yourself — part 2"
+    *(answer in your notes)*
+
+    * **Which rate is the least precise?**
+        * *Look at the counts in brackets.*
+    * **Is r below 1? What does model A then predict?**
+        * *What happens to the length over time when rescues are rare?*
+    * **Do the simulated microtubules look like yours?**
+        * *Compare the speeds, how often they switch, and how long they get.*
+"""
+
 # ╔═╡ 56da606e-a7b1-43e7-ae7b-26dff3386883
 md"""
-## 3. All 46 kymographs of three movies
+## 3. All 41 kymographs of three movies
 
-We extracted one kymograph per isolated microtubule from three complete movies of Mireia (same conditions), and kept 46 clean ones. Each kymograph opens with an **automatic tracing** of its right edge (red line). **Check a few of them** against the image, as in part 1: click on a wrong corner to remove it, click where a corner is missing to add it (corners stay in time order). *↺ Automatic tracing* restores it. 9 kymographs have no automatic tracing, because it failed on them: trace them if you have time.
+We extracted one kymograph per isolated microtubule from three complete movies of Mireia (same conditions), and kept 41 clean ones. Each kymograph opens with a **reference tracing** of its right edge (red line), traced by hand by the teacher. **Check a few of them** against the image, as in part 1: if you disagree, click on a corner to remove it, or click where a corner is missing to add it (corners stay in time order). *↺ Reference tracing* restores it.
 
-The tables below use your corrections where you made some, and the automatic tracing everywhere else. The dashed blue line marks the end of the seed, as assumed by the automatic tracing (31 px from the left): move it with the *seed* slider under the image and press **Set seed** if the image says otherwise. *Data: M. Andreu-Carbó, University of Geneva, CC BY 4.0.*
+The tables below use your corrections where you made some, and the reference tracing everywhere else. The dashed blue line marks the end of the seed, as placed with the reference tracing (column 1: the seed is outside the image, on the left): move it with the *seed* slider under the image and press **Set seed** if the image says otherwise. *Data: M. Andreu-Carbó, University of Geneva, CC BY 4.0.*
 """
 
 # ╔═╡ f7682db7-7b44-4834-be19-95d142f1086a
@@ -161,13 +189,35 @@ md"""
 ...
 """
 
+# ╔═╡ 7957a0bf-b147-453b-bc05-85185e509709
+md"""
+!!! info "Ask yourself — part 3"
+    *(answer in your notes)*
+
+    * **How do the intervals change with many events?**
+        * *Compare your few kymographs with the 41.*
+    * **Which predictions of model A hold?**
+        * *Look at the shrinkages rescued, the correlation C_gs and the mean length.*
+    * **Why would a long growth be followed by a long shrinkage?**
+        * *Where along the microtubule do rescues happen?*
+"""
+
 # ╔═╡ fe12e052-d42d-414f-acb9-a13b200a3415
 md"""
 ## 4. Your own movies
 
-If you recorded movies in the experimental practical, analyse them with the tools of part 1. The movie must be an **uncompressed TIFF stack** (in Fiji: *File > Save As > Tiff...*). Upload it below, or copy it into the folder `data/movies/` of the course folder (better above about 100 MB) and press *Refresh the list*. It then appears in the movie menu of part 1: choose it there, check its calibration, give it a condition label, draw the lines and trace. Its rates appear in the table of part 2, under its label.
+If you recorded movies in the experimental practical, analyse them with the tools of part 1. The movie must be an **uncompressed TIFF stack** (in Fiji: *File > Save As > Tiff...*). Add it next to the movie menu of part 1: upload it there, or copy it into the folder `data/movies/` of the course folder (better above about 100 MB) and press *Refresh the list*. Then choose it in the menu, check its calibration, give it a condition label, draw the lines and trace. Its rates appear in the table of part 2, under its label.
+"""
 
-Upload a movie: $(@bind movie_upload FilePicker()) $(@bind movie_refresh CounterButton("Refresh the list"))
+# ╔═╡ d93d628b-7b41-46b3-9d5c-f27fc7360e2c
+md"""
+!!! info "Ask yourself — part 4"
+    *(answer in your notes)*
+
+    * **Is the calibration right?**
+        * *What are the µm per pixel and the seconds per frame of your microscope?*
+    * **Is the quality good enough?**
+        * *Can you see the edges on the kymographs?*
 """
 
 # ╔═╡ 13ff71e4-2b29-4370-a76b-d6021114c40d
@@ -185,9 +235,20 @@ Two papers of the University of Geneva studied what happens when the motor prote
 2. **What the motors change.** With kinesin-1, rescues become more frequent. Growth speed, shrinkage speed and catastrophe rate do not change.
 3. **Longer microtubules.** The mean length after 45 min rises from 7.3 ± 5.1 µm (0 nM) to 13.5 ± 8.1 µm (1 nM) and 19 ± 11.6 µm (2 nM). At 2 nM it is still rising after 45 min: near 2 nM, microtubules may stop having a typical length and grow without limit.
 4. **Why.** Walking motors damage the shaft, and fresh GTP-tubulin is built into the damaged places: **exchange sites**. A shrinking microtubule can be rescued where it reaches such a site.
-5. **Model and experiment.** A model of this mechanism reproduces the kymographs and the rise of the length with kinesin-1, but its mean lengths are **shorter than the measured ones**: microtubules shorter than about 1 µm are hard to see, and the lengths include the growth at both ends of the seed.
+5. **Model and experiment.** A model of this mechanism reproduces the kymographs and the rise of the length with kinesin-1, but its mean lengths are **shorter than the measured ones**: microtubules shorter than about 1 µm are hard to see, and the lengths add the growth at both ends of the seed (the seed itself is not counted).
 6. **Shrinkages rescued:** 22 % without kinesin-1 (85 of 384), 61 % with 2 nM (188 of 309). The seeds have their own color in these experiments, so a rescue is easy to tell from a return to the seed.
 7. **Same averages, different microtubules.** A constant rescue rate can give the right average length, but not the right individual microtubules: with exchange sites, a long growth is followed by a long shrinkage. *(Part III.)*
+"""
+
+# ╔═╡ 453a4704-02d2-4734-883e-e9603a36db04
+md"""
+!!! info "Ask yourself — part 5"
+    *(answer in your notes)*
+
+    * **What changes with kinesin-1, and what does not?**
+        * *Speeds, catastrophes, rescues: which one moves?*
+    * **How were the lengths measured?**
+        * *Which ends are counted? Can very short microtubules be seen?*
 """
 
 # ╔═╡ 42f3bedc-203b-41c9-a990-8eb1185d99bf
@@ -196,7 +257,7 @@ md"""
 
 These are the six kymographs of Fig. 2A–C of the first paper: two for each kinesin-1 concentration. Position runs to the right (seed on the left), time runs down. They are cropped from the published figure: they come with the course data (`data/kymographs_paper/`), not from GitHub.
 
-Each kymograph opens with a **reference tracing** (automatic edge detection, red line). It is often wrong on these small images: **check it and correct it**, as in part 3. Click on a wrong corner to remove it, click where a corner is missing to add it; The dashed blue line marks the end of the seed: move it with the *seed* slider under the image and press **Set seed** if the image says otherwise. *↺ Reference tracing* restores both. The tables below use your corrections where you made some, and the reference tracing elsewhere.
+Each kymograph opens with a **reference tracing** (red line), traced by hand by the teacher. **Check it**, as in part 3: if you disagree, click on a corner to remove it, or click where a corner is missing to add it. The dashed blue line marks the end of the seed: move it with the *seed* slider under the image and press **Set seed** if the image says otherwise. *↺ Reference tracing* restores both. The tables below use your corrections where you made some, and the reference tracing elsewhere.
 """
 
 # ╔═╡ d348e194-e32d-4ec3-89b8-f83b715c1649
@@ -206,6 +267,8 @@ md"""
 
 # ╔═╡ 75b207b0-4a5c-4ad3-9ce6-ed6d4cddcada
 md"""
+*Mireia's movies of parts 1–3 were made with another batch of tubulin and more salt (100 mM KCl instead of 41.6 mM): do not compare their speeds, especially the shrinkage speed, directly with the values below. Tubulin batch and salt change microtubule dynamics.*
+
 *The papers report, with many more microtubules: growth 0.96 µm/min, shrinkage 13 µm/min and 0.30 catastrophes per min at all concentrations; about 0.5 rescue per min of shrinkage without kinesin-1, rising with it; 22 % of the shrinkages rescued at 0 nM, 61 % at 2 nM.*
 """
 
@@ -226,6 +289,19 @@ md"""
 ✏️ **Part 6 notes.** Do your rates agree with the papers? Which rate changes with kinesin-1? Does model A reproduce the measured lengths? If not, look at point 5 of the summary: which lengths should model A be compared with?
 
 ...
+"""
+
+# ╔═╡ 1a87ab22-ae2b-4663-8405-685fe5e1edca
+md"""
+!!! info "Ask yourself — part 6"
+    *(answer in your notes)*
+
+    * **Do your rates agree with the papers?**
+        * *Compare with the values written below the table.*
+    * **Does model A reproduce the measured lengths?**
+        * *If not: is the model wrong, or is the measured length not the same quantity?*
+    * **Are 2 kymographs per concentration enough?**
+        * *Count the rescues.*
 """
 
 # ╔═╡ 7f3b66d7-79da-40ee-9ba6-0b64e1809b0d
@@ -298,6 +374,19 @@ md"""
 * What I would need to measure to tell them apart: ...
 """
 
+# ╔═╡ 49e34e76-0812-49ba-a4bc-4250133dee49
+md"""
+!!! info "Ask yourself — part III"
+    *(answer in your notes)*
+
+    * **Which exchange rate matches 1 nM? And 2 nM?**
+        * *Compare the rescue rates of model B and of the paper kymographs.*
+    * **Same averages: same microtubules?**
+        * *Look at the correlation C_gs and at where rescues happen.*
+    * **Which model looks more like the movies of part 3?**
+        * *There, C_gs was higher than model A predicts.*
+"""
+
 # ╔═╡ cc116b13-1de0-47bc-950c-44aa7b1aa66a
 md"""
 # Discuss
@@ -314,18 +403,21 @@ md"""
 * Your rates table (part 2 or 3), with the number of events.
 * Model A's predictions next to the measurements (part 2 or 3), and your answer: where does model A work, where does it fail?
 * One figure (part 2, 3 or 6).
+* Your predictions (✏️ cells) and what you observed: say where you were wrong, and why. A wrong prediction, well explained, is a good result.
 * **AI log:** substantive prompt, suggestion used, check made, remaining uncertainty.
 """
 
 # ╔═╡ c8f9dee0-176f-4e5a-b8d5-02ee395a0adc
 md"""
-**For afternoon 2.** All your traced kymographs (parts 1 and 4), the 46 kymographs of the movies (part 3) and the paper kymographs (part 6), as a segment table: open `02_connect_to_experiments`, choose *my own CSV file*, and redo its analysis on real data.
+**For afternoon 2.** All your traced kymographs (parts 1 and 4), the 41 kymographs of the movies (part 3) and the paper kymographs (part 6), as a segment table: open `02_connect_to_experiments`, choose *my own CSV file*, and redo its analysis on real data.
 """
 
 # ╔═╡ e8ee54b4-b00f-4d21-a491-c23793fae91d
 let
 	home = notebook_link(joinpath(@__DIR__, "..", "Notebook.pluto.jl"), "Back to the course home page")
-	HTML("<hr>" * home.content)
+	next = notebook_link(joinpath(@__DIR__, "05_two_ends_and_treadmilling.pluto.jl"),
+						 "Next: afternoon 5 — two dynamic ends and treadmilling")
+	HTML("<hr>" * home.content * next.content)
 end
 
 # ╔═╡ 18b58ecf-0d11-4625-91b4-cca974fca62f
@@ -415,7 +507,7 @@ end;
 
 # ╔═╡ 188410e3-71ff-4a4f-945b-f033b84aa48a
 md"""
-Kymograph: $(@bind ready_file Select(isempty(ready_kymographs) ? ["(none)" => "none found: ask the instructor for the folder data/kymographs_movies"] : [r[1] => string(r[2], ", microtubule ", r[3], haskey(ready_reference, r[1]) ? "" : " (no automatic tracing)") for r in ready_kymographs]; default=something(findfirst(r -> haskey(ready_reference, r[1]), ready_kymographs) |> (i -> i === nothing ? nothing : ready_kymographs[i][1]), ready_kymographs[1][1]))) $(@bind ready_reset CounterButton("↺ Automatic tracing"))
+Kymograph: $(@bind ready_file Select(isempty(ready_kymographs) ? ["(none)" => "none found: ask the instructor for the folder data/kymographs_movies"] : [r[1] => string(r[2], ", microtubule ", r[3]) for r in ready_kymographs]; default=something(findfirst(r -> haskey(ready_reference, r[1]), ready_kymographs) |> (i -> i === nothing ? nothing : ready_kymographs[i][1]), ready_kymographs[1][1]))) $(@bind ready_reset CounterButton("↺ Reference tracing"))
 """
 
 # ╔═╡ 6c37f3a3-e546-4be7-9c21-05ce9e9dcc4b
@@ -469,12 +561,12 @@ else
 	t = kymograph_segments(ready_trace; cal...)
 	mine = ready_trace != ready_info.reference
 	p = plot(; xlabel="time (min)", ylabel="length from the seed (µm)", legend=:topleft, size=(640, 260), margin=4Plots.mm,
-			 title="$(ready_info.label): $(length(t.rows)) segments, $(mine ? "your tracing" : "automatic tracing")", titlefontsize=9)
+			 title="$(ready_info.label): $(length(t.rows)) segments, $(mine ? "your tracing" : "reference tracing")", titlefontsize=9)
 	if mine && !isempty(ready_info.reference)
 		r = kymograph_segments(ready_info.reference; cal...)
-		plot!(p, first.(r.points) ./ 60, last.(r.points); color="#c8cfd6", lw=3, label="automatic")
+		plot!(p, first.(r.points) ./ 60, last.(r.points); color="#c8cfd6", lw=3, label="reference")
 	end
-	isempty(t.points) || plot!(p, first.(t.points) ./ 60, last.(t.points); color="#5d6875", marker=:circle, ms=2, msw=0, label=mine ? "yours" : "automatic")
+	isempty(t.points) || plot!(p, first.(t.points) ./ 60, last.(t.points); color="#5d6875", marker=:circle, ms=2, msw=0, label=mine ? "yours" : "reference")
 	isempty(t.warnings) ? p : PlutoUI.ExperimentalLayout.vbox([p, warning_box(Markdown.parse(join(t.warnings, " ")))])
 	end
 end
@@ -484,7 +576,7 @@ ready_saved = let
 	if ready_info !== nothing
 		file = joinpath(movie_dir, "traces.csv")
 		rows = [r for r in read_table(file) if !(r[1] == "ready" && r[2] == ready_info.file)]
-		# only a correction is saved: an unchanged automatic tracing is read from the reference
+		# only a correction is saved: an unchanged reference tracing is read from the reference file
 		ready_trace == ready_info.reference ||
 			append!(rows, [["ready", ready_info.file, string(r), string(c)] for (r, c) in ready_trace])
 		write_table(file, "movie,line,row,col", rows)
@@ -504,7 +596,7 @@ ready_seed_saved = let
 end;
 
 # ╔═╡ 483adc8a-f76c-4bb5-a06a-0cddb722132c
-"The 46 kymographs: your corrections where you made some, the automatic tracing elsewhere."
+"The 41 kymographs: your corrections where you made some, the reference tracing elsewhere."
 ready_traced = let
 	ready_saved; ready_seed_saved                      # recompute after every save
 	traces = read_table(joinpath(movie_dir, "traces.csv"))
@@ -517,7 +609,7 @@ ready_traced = let
 		push!(out, kymograph_segments(corners; px_per_um=1 / parse(Float64, k[8]), px_per_min=60 / parse(Float64, k[9]),
 									  seed_um=seed_threshold, seed_col=get(seeds, k[1], length(k) >= 11 ? parse(Int, k[11]) : 11),
 									  condition=k[10], track="$(k[2]) microtubule $(k[3])",
-									  source=isempty(mine) ? "automatic tracing" : "my tracing"))
+									  source=isempty(mine) ? "reference tracing" : "my tracing"))
 	end
 	out
 end;
@@ -649,9 +741,9 @@ current_lines = [(movie_lines[2i - 1]..., movie_lines[2i]...) for i in 1:length(
 
 # ╔═╡ 64722cbd-00e1-4e2b-9f83-65a621350515
 md"""
-**Trace a kymograph.** Above are the kymographs of all your lines, with 2 µm of image beyond each end of the line: the seed is on the left, time runs down (one row per frame). Choose one with clear edges, and click the corners of its **right edge**, the growing end, from top to bottom:
+**Trace a kymograph.** Above are the kymographs of all your lines, with 2 µm of image before the seed end and 6 µm beyond the tip end of the line: the seed is on the left, time runs down (one row per frame). Choose one with clear edges, and click the corners of its **right edge**, the growing end, from top to bottom:
 
-0. **the seed**: move the *seed* slider under the image until the dashed line sits at the end of the seed, then press **Set seed** (the line is orange until then, and nothing is recomputed), where every growth starts (the seed itself is dim in these movies). It is placed automatically: check it.
+0. **the seed**: the dashed line marks the end of the seed, where every growth starts (the seed itself is dim in these movies). It is placed automatically: check it. To move it, use the *seed* slider under the image, then press **Set seed** (the line is orange until then, and nothing is recomputed).
 1. where growth starts (on the seed, or at the top of the image),
 2. the tip of each growth phase (the catastrophe),
 3. the end of each shrinkage: back on the seed, or a rescue if the microtubule grows again before reaching the seed,
@@ -675,7 +767,7 @@ end;
 
 # ╔═╡ c262eab9-3acf-4bcc-9726-579dc9c95e49
 "Each line, lengthened by 20 px of image at both ends, and the shift of the kymograph columns."
-movie_extended = movie isa NamedTuple ? [extend_line(l, 20, size(movie.data)[1:2]) for l in current_lines] : Any[];
+movie_extended = movie isa NamedTuple ? [extend_line(l, 20, size(movie.data)[1:2]; after=60) for l in current_lines] : Any[];
 
 # ╔═╡ 3d14008c-894b-44c4-892d-8d3c558fe495
 movie_kymographs = movie isa NamedTuple ?
@@ -791,12 +883,12 @@ else
 	s = summarize_segments(rows)
 	T = maximum(t.points[end][1] for t in traced)
 	left = plot(; xlabel="time (min)", ylabel="length (µm)", legend=false, title="your microtubules", titlefontsize=9)
-	for t in traced[1:min(end, 4)]
+	for t in traced
 		plot!(left, first.(t.points) ./ 60, last.(t.points); lw=2)
 	end
 	right = plot(; xlabel="time (min)", legend=false, title="model A with your rates", titlefontsize=9)
 	if all(isfinite, (s.vg, s.vs, s.catastrophe, s.rescue)) && s.vg > 0 && s.vs > 0
-		for i in 1:4
+		for i in eachindex(traced)
 			r = simulate_switching(; vg=s.vg, vs=s.vs, catastrophe=s.catastrophe, rescue=s.rescue,
 								   t_end=T, dt=min(0.5, 0.1 / max(s.catastrophe, s.rescue)), initial_length=0.0, seed=100 * sim_runs + i)
 			plot!(right, r.t ./ 60, r.length; lw=2)
@@ -841,7 +933,7 @@ paper_calibration = let
 	file = joinpath(kymo_dir, "calibration.csv")
 	rows = isfile(file) ? [split(l, ",") for l in readlines(file)[2:end] if startswith(l, "kymograph_")] : []
 	Dict(String(f[1]) => (nM=parse(Int, f[2]), px_per_um=parse(Float64, f[3]) / 2, px_per_min=parse(Float64, f[4]) / 2,
-						  figure=String(f[5])) for f in rows)
+						  figure=String(f[5]), seed=length(f) >= 6 ? tryparse(Int, f[6]) : nothing) for f in rows)
 end;
 
 # ╔═╡ 7e300fce-3121-45b0-8ec3-a9bcfb251517
@@ -868,7 +960,7 @@ paper_reference = let
 end;
 
 # ╔═╡ 8aaa21d4-fc15-4d5c-b8b5-caa2b3309c5c
-paper_seed = Dict(n => (isempty(paper_reference[n]) ? 1 : minimum(last, paper_reference[n])) for n in paper_names);
+paper_seed = Dict(n => something(paper_calibration[n].seed, isempty(paper_reference[n]) ? 1 : minimum(last, paper_reference[n])) for n in paper_names);
 
 # ╔═╡ 83381c78-db82-476a-8b59-866fe2464b40
 paper_reset_seen = Ref(0);
@@ -987,13 +1079,13 @@ let
 	io = IOBuffer()
 	println(io, "condition,track,state,duration_s,delta_length_um,end_event,source")
 	groups = [["my traces: $k" => v for (k, v) in my_traced];
-			  "Mireia's movies (46 kymographs)" => ready_traced;
+			  "Mireia's movies (41 kymographs)" => ready_traced;
 			  ["Schaer 2023: $(paper_calibration[n].nM) nM" => [paper_traced[n]] for n in paper_names]]
 	for (cond, traced) in groups, t in traced, r in t.rows
 		println(io, join((replace(string(v), "," => " ") for v in
 						  (cond, r.track, r.state, round(r.duration_s; digits=2), round(r.delta_length_um; digits=3), r.end_event, r.source)), ","))
 	end
-	DownloadButton(take!(io), "afternoon5b_segments.csv")
+	DownloadButton(take!(io), "afternoon4_segments.csv")
 end
 
 # ╔═╡ 609c5df1-5829-4882-8c6c-fca3f2c723d0
@@ -1051,7 +1143,7 @@ end;
 PlutoUI.WideCell(modelA_figure; max_width=1200)
 
 # ╔═╡ 360a7486-81bc-48dc-aa62-c0b5c0872181
-DownloadButton(repr(MIME("image/png"), modelA_figure), "afternoon5b_modelA.png")
+DownloadButton(repr(MIME("image/png"), modelA_figure), "afternoon4_modelA.png")
 
 # ╔═╡ 6a41b023-0030-40b8-9713-dce878f78dbf
 modelB = [simulate_res(; kx=task4.kx, t_end=45 * 60, seed=2000 + i) for i in 1:task4.runs];
@@ -1157,7 +1249,10 @@ end;
 PlutoUI.WideCell(comparison_figure; max_width=1200)
 
 # ╔═╡ 0c9c30f6-93f4-43cf-862c-b68a10faa214
-DownloadButton(repr(MIME("image/png"), comparison_figure), "afternoon5b_comparison.png")
+DownloadButton(repr(MIME("image/png"), comparison_figure), "afternoon4_comparison.png")
+
+# ╔═╡ 66cd5e7e-ad3b-485d-a8ed-c8c335ac39f3
+TableOfContents(title="Afternoon 4")
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
 PLUTO_PROJECT_TOML_CONTENTS = """
@@ -2495,12 +2590,10 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─edb895ef-b25e-4f0b-8fce-b4f696a43897
-# ╟─66cd5e7e-ad3b-485d-a8ed-c8c335ac39f3
 # ╟─c0fecf3e-5199-41ce-9246-ca579dd2f252
-# ╠═cd5a9620-6a79-4748-8e24-479037d97b27
-# ╠═211ef6d9-d20f-4d01-9ecb-ab7cc0925fac
 # ╟─0eaa9a3b-c8f6-4d7a-9f7a-6e71d3f9125d
 # ╟─fb24eaaa-a121-4806-b2f6-4a3305e0d313
+# ╟─ab02e5df-1fb4-434d-9b1b-f298b03968ce
 # ╟─c529b6c7-830f-474f-81da-61c462b2cde2
 # ╟─cc62299f-3552-47c8-a428-2efec54a5255
 # ╟─c3e71451-a4dc-4e3e-95a4-e8045d5a8121
@@ -2512,6 +2605,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─908048b0-6aa4-4ae1-af13-d0687b1b87df
 # ╟─6513f105-ad60-44b2-8867-bc7dd189baf0
 # ╠═4d8bd3fe-67de-488f-b233-0d72bc22ef01
+# ╟─8ac37efb-26fd-41f3-83f1-0b710b7bdceb
 # ╟─0248ddaf-fc17-429d-9db1-bdf34f042c87
 # ╟─ca40e0a1-1a12-496d-8acc-2fc42d95ea54
 # ╟─30774495-5626-4a9c-9ff8-2a0d5f43fb2b
@@ -2519,6 +2613,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─b4770758-1660-411f-b5f7-c815ffda534a
 # ╟─20391854-bd19-4874-9724-1926fcb66e57
 # ╠═aae881a0-4022-48ec-abfc-17d8fe70e917
+# ╟─68f0972a-43f5-4b56-9758-bb2347f1cf38
 # ╟─56da606e-a7b1-43e7-ae7b-26dff3386883
 # ╟─188410e3-71ff-4a4f-945b-f033b84aa48a
 # ╟─0d704100-65c7-4ccc-9ff9-00875828ecc2
@@ -2528,8 +2623,11 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─cd08e6e0-d5c6-40a7-a613-e6d872463c75
 # ╟─46b42a51-a407-49fb-9a63-a1d85b5e99a6
 # ╠═fcb74759-7c25-4eeb-9559-b2acc40d7b12
+# ╟─7957a0bf-b147-453b-bc05-85185e509709
 # ╟─fe12e052-d42d-414f-acb9-a13b200a3415
+# ╟─d93d628b-7b41-46b3-9d5c-f27fc7360e2c
 # ╟─13ff71e4-2b29-4370-a76b-d6021114c40d
+# ╟─453a4704-02d2-4734-883e-e9603a36db04
 # ╟─42f3bedc-203b-41c9-a990-8eb1185d99bf
 # ╟─d9ea88ae-603a-490a-adbe-ae345e204997
 # ╟─970fe899-da9e-4527-acc0-24e09ae466c7
@@ -2546,6 +2644,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─9905da5d-0557-400a-9734-e86e6955df42
 # ╟─360a7486-81bc-48dc-aa62-c0b5c0872181
 # ╠═982adfe4-b7f5-40d8-89fa-ed257c9e9a92
+# ╟─1a87ab22-ae2b-4663-8405-685fe5e1edca
 # ╟─7f3b66d7-79da-40ee-9ba6-0b64e1809b0d
 # ╟─e5c403bc-f4f4-40c2-b398-b3cbb61b8691
 # ╟─0652e2de-f7c2-4490-8d84-e0f92f2fb3d7
@@ -2559,6 +2658,7 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─0c9c30f6-93f4-43cf-862c-b68a10faa214
 # ╟─0d423844-37e4-415f-bc80-3c3150575182
 # ╠═78e20c15-f70c-4d1f-ae3e-d98772d98f90
+# ╟─49e34e76-0812-49ba-a4bc-4250133dee49
 # ╟─cc116b13-1de0-47bc-950c-44aa7b1aa66a
 # ╟─c8f9dee0-176f-4e5a-b8d5-02ee395a0adc
 # ╟─73f8d20a-04b1-4641-9a6a-324b318adbfd
@@ -2615,5 +2715,8 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─ca2c8560-f070-4cda-b2fa-d53dc0d55fee
 # ╟─d324be23-bb51-453c-90ad-d2266e10bbc9
 # ╟─57084ebf-f9b4-4b8e-9e61-683543e9f5fd
+# ╟─66cd5e7e-ad3b-485d-a8ed-c8c335ac39f3
+# ╟─cd5a9620-6a79-4748-8e24-479037d97b27
+# ╟─211ef6d9-d20f-4d01-9ecb-ab7cc0925fac
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

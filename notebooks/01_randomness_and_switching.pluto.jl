@@ -77,6 +77,8 @@ A random seed makes a run reproducible in the same software environment. It is u
 # ╔═╡ f70a9861-888a-42a6-abe5-1529b32316b5
 question_box(md"""
 **Before running.** For a probability of 0.2 and 1000 draws, approximately what fraction should trigger an event? Will four filaments with identical parameters have identical histories?
+
+Write your predictions below, with a short reason. Your prediction is not graded: what counts is the explanation, and why it turned out right or wrong. **A wrong prediction, well explained, is a good result.**
 """)
 
 # ╔═╡ 24ccc14a-98e1-40f4-9bc2-96b95d42fab3
@@ -100,39 +102,23 @@ Change the number of draws and inspect the fraction of selected events. Then cha
 | random seed | $(@bind draw_seed NumberField(0:10_000; default=21)) |
 """
 
-# ╔═╡ 400fbc0b-1a97-4a88-bd89-2341c1a4c23f
-draws = rand(Xoshiro(draw_seed), n_draws)
-
-# ╔═╡ 8ee28c4d-1509-4e8c-a934-e21fa24fc1f4
-decision_schematic(probability, draws[1:min(end, 40)])
-
-# ╔═╡ 86224515-c2cf-4324-8508-a1e29eb78534
-let
-	n_events = count(<(probability), draws)
-	Markdown.parse("**$n_events** of the $n_draws draws are below $probability: observed fraction **$(round(n_events / n_draws; digits=4))**.")
-end
-
-# ╔═╡ a2d47a82-5fe6-4e48-8e6b-82db55fb4ed0
-let
-	hits = draws .< probability
-	n = unique(round.(Int, exp10.(range(0, log10(n_draws); length=300))))
-	running = cumsum(hits)[n] ./ n
-	spread = 2 .* sqrt.(probability * (1 - probability) ./ n)
-	left = plot(n, probability .+ spread; fillrange=probability .- spread, fillalpha=0.2,
-				lw=0, color=:gray, label="p ± 2 SD", xscale=:log10, ylims=(0, 1),
-				xlabel="number of draws", ylabel="fraction of events so far")
-	plot!(left, n, running; lw=2, color="#1b9e77", label="observed")
-	hline!(left, [probability]; color=:black, ls=:dash, label="p")
-	right = histogram(draws; bins=0:0.05:1, color="#8f9cad", label=nothing,
-					  xlabel="uniform random number U", ylabel="count")
-	vline!(right, [probability]; color="#1b9e77", lw=2, label="threshold")
-	plot(left, right; layout=(1, 2), size=(760, 300), margin=4Plots.mm)
-end
-
 # ╔═╡ 0f6d496a-e9a1-4307-b9d7-1a01a80c9e98
 answer_box(md"""
 The expected fraction is ``p``. The number of events follows a binomial distribution, so the observed fraction typically deviates from ``p`` by about ``\sqrt{p(1-p)/N}``: about 0.013 for ``p = 0.2`` and ``N = 1000``. The gray band shows ± 2 standard deviations; it narrows as ``1/\sqrt{N}``: one hundred times more draws make it ten times narrower.
 """)
+
+# ╔═╡ d5b32591-9dad-4745-b0ec-9848a4519e6b
+md"""
+!!! info "Ask yourself — Task 1"
+    *(answer in your notes)*
+
+    * **Does the fraction of selected events equal the probability?**
+        * *What happens to the gap between them when you go from 10 to 100 000 draws?*
+    * **What changes when you change only the random seed?**
+        * *Does the fraction move more with 10 draws or with 10 000?*
+    * **Is a rate a probability?**
+        * *What is k·Δt for k = 0.015 per s and Δt = 0.05 s? What would it be for Δt = 100 s?*
+"""
 
 # ╔═╡ e62d488e-bf7d-4237-9c02-1c8b298d876e
 md"""
@@ -172,8 +158,16 @@ end
 # ╔═╡ 7b7ba41d-12bf-43a1-9401-3542e65d0329
 md"Use my decision function in the simulations below: $(@bind use_mine CheckBox(default=false))"
 
-# ╔═╡ 8f53daa3-0c7d-4594-a216-7f97e37a08cb
-decision = use_mine ? my_switch_decision : switch_decision
+# ╔═╡ 5abfb83e-44c1-4698-bbc3-601a7a533dd8
+md"""
+!!! info "Ask yourself — Task 2"
+    *(answer in your notes)*
+
+    * **Which comparison makes a switch happen with probability rate × dt?**
+        * *A random number between 0 and 1: how often is it below 0.1?*
+    * **Does the simulation still look the same with your version?**
+        * *Compare with the supplied decision, same random seed.*
+"""
 
 # ╔═╡ c3ee2fa2-45c2-48da-95db-77d4f569aa55
 md"""
@@ -205,16 +199,178 @@ Set the inputs, then press **Run simulations**: nothing is recomputed while you 
 	end; label="Run simulations")
 end
 
+# ╔═╡ be8925b8-0c46-424e-bcde-823fc4de688b
+md"Mark catastrophes, rescues and seed restarts on the figure: $(@bind mark_events CheckBox(default=false))"
+
+# ╔═╡ 481e889e-cbc4-4d1a-a18a-e21a19424980
+md"""
+✏️ **Task 3 notes.** Which input did I change, what did I predict, and what did I observe across several runs?
+
+...
+"""
+
+# ╔═╡ d498eb74-2408-44b6-8c34-82c34adbed2c
+md"""
+!!! info "Ask yourself — Task 3"
+    *(answer in your notes)*
+
+    * **Same inputs, different seeds: why are the trajectories different?**
+        * *What is random in this model, and what is fixed?*
+    * **What did your change do, compared with your prediction?**
+        * *Did it change the slopes of the lines, or how often they switch?*
+    * **Can one run show the effect of a change?**
+        * *With identical inputs, how different are two runs already?*
+"""
+
+# ╔═╡ f3159d73-6133-4185-9929-2c971216d124
+md"""
+### Task 4 — Compare one change across several runs
+
+One trajectory is not enough to see the effect of a parameter. Here condition **A** uses the inputs of Task 3 and condition **B** multiplies **one** of them by a factor. Each run is summarized by one number; the plot shows every run and the mean ± standard error across runs. Press **Run comparison** to compute.
+
+The factor slider is logarithmic, so × 0.5 and × 2 are equally far from × 1. **Factor × 1 is a control:** A and B then differ only by their random seeds, which shows how large a "difference" chance alone produces.
+"""
+
+# ╔═╡ b8773a93-8571-4000-9b18-60a0a681a427
+@bind task4 confirm(PlutoUI.combine() do Child
+	md"""
+	| | |
+	|:---|:---|
+	| input changed in B | $(Child(:changed_input, Select([:catastrophe => "catastrophe rate k_c", :rescue => "rescue rate k_r", :vg => "growth speed v_g", :vs => "shrinkage speed v_s"]))) |
+	| factor | $(Child(:factor, Slider(round.(exp10.(range(-1, 1; length=41)); sigdigits=2); default=2.0, show_value=x -> "× $x"))) |
+	| runs per condition | $(Child(:runs_per_condition, Slider(4:2:20; default=8, show_value=true))) |
+	| summary of each run | $(Child(:observable, Select([:mean_length => "mean length (µm)", :catastrophes => "number of catastrophes", :growing_fraction => "fraction of time growing"]))) |
+	"""
+end; label="Run comparison")
+
+# ╔═╡ 05d60531-5210-4127-a591-9ed10ec29ca6
+md"""
+✏️ **My prediction for B compared with A:** ...
+"""
+
+# ╔═╡ 551533a3-d81b-408c-b86b-09d34b5a34f8
+hint(md"""
+Standard errors are computed **across runs**, one summary per run. The thousands of time samples inside one trajectory are not independent experiments. If the two error bars overlap strongly, add runs before drawing a conclusion.
+""")
+
+# ╔═╡ 21299fab-1de0-4da9-9905-8cee1d28fce3
+md"""
+!!! info "Ask yourself — Task 4"
+    *(answer in your notes)*
+
+    * **With factor × 1, why are A and B not identical?**
+        * *What is the only difference between A and B then?*
+    * **Is your difference larger than chance?**
+        * *Compare it with the difference at × 1, and with the error bars.*
+    * **How many runs do you need?**
+        * *What happens to the standard error when you double the number of runs?*
+"""
+
+# ╔═╡ 31811497-14bc-447e-b354-78b30b508f10
+md"""
+## 3. Validate, then explain
+
+**Validation.** Disable catastrophe and rescue. Starting in the growing state, the final length must equal the initial length plus ``v_g`` times the duration. This checks your use of parameters and time units. It does not validate the biological assumptions.
+"""
+
+# ╔═╡ e8be973f-2e23-4be7-9079-849d579c6e43
+md"""
+**Discuss.**
+
+* Which inputs can be measured from a kymograph?
+    * *What does the slope of an edge give? And a corner?*
+* Is "growing/shrinking" a molecular state or a description of observed behavior?
+    * *Under the microscope, do you see a molecule switch, or the length change direction?*
+* Why do identical parameters not imply identical trajectories?
+    * *What decides when a switch happens?*
+* Can this model explain *why* hydrolysis affects catastrophe?
+    * *Is hydrolysis anywhere in the four inputs?*
+"""
+
+# ╔═╡ 410f5f0f-c20c-4ce7-8684-7d679f2d3ca8
+md"""
+✏️ **My answers**
+
+* What each input means: ...
+* What randomness changes: ...
+* What is missing from this model: ...
+"""
+
+# ╔═╡ 4c62d040-fb88-4073-81ea-7dbb7d273a08
+Foldable("Going further (optional): bounded or unbounded growth?", md"""
+Without the seed boundary, a filament switching between growth and shrinkage moves on average with velocity
+
+```math
+J = \frac{v_g\,k_r - v_s\,k_c}{k_c + k_r}.
+```
+
+If ``J < 0``, the length stays near the seed and, over long times, follows an exponential distribution with mean ``\bar L = v_g v_s / (v_s k_c - v_g k_r)``. If ``J > 0``, the filament grows without bound on average [2]. Compare the prediction below with the mean lengths in the Task 3 table; use the longest duration, because a short run does not sample the long-time distribution.
+""")
+
+# ╔═╡ bedd9cd4-f077-459f-9098-91f67cefcfbc
+md"""
+## Minimum output
+
+* One overlay of trajectories (use the download button under the figure; the title records the inputs).
+* A short explanation of what each input means, what randomness changes, and what is missing from this model.
+* Your predictions (✏️ cells) and what you observed: say where you were wrong, and why. A wrong prediction, well explained, is a good result.
+* **AI log:** if you used AI, note the substantive prompt, the suggestion you used, the check you made, and the remaining uncertainty.
+"""
+
+# ╔═╡ f37e4dd6-1dbb-4625-b2e4-4770efb1cb20
+let
+	home = notebook_link(joinpath(@__DIR__, "..", "Notebook.pluto.jl"), "Back to the course home page")
+	next = notebook_link(joinpath(@__DIR__, "02_connect_to_experiments.pluto.jl"),
+						 "Next: afternoon 2 — connect simulations to experiments")
+	HTML("<hr>" * home.content * next.content)
+end
+
+# ╔═╡ 400fbc0b-1a97-4a88-bd89-2341c1a4c23f
+draws = rand(Xoshiro(draw_seed), n_draws);
+
+# ╔═╡ 8ee28c4d-1509-4e8c-a934-e21fa24fc1f4
+decision_schematic(probability, draws[1:min(end, 40)])
+
+# ╔═╡ 86224515-c2cf-4324-8508-a1e29eb78534
+let
+	n_events = count(<(probability), draws)
+	Markdown.parse("**$n_events** of the $n_draws draws are below $probability: observed fraction **$(round(n_events / n_draws; digits=4))**.")
+end
+
+# ╔═╡ a2d47a82-5fe6-4e48-8e6b-82db55fb4ed0
+let
+	hits = draws .< probability
+	n = unique(round.(Int, exp10.(range(0, log10(n_draws); length=300))))
+	running = cumsum(hits)[n] ./ n
+	spread = 2 .* sqrt.(probability * (1 - probability) ./ n)
+	left = plot(n, probability .+ spread; fillrange=probability .- spread, fillalpha=0.2,
+				lw=0, color=:gray, label="p ± 2 SD", xscale=:log10, ylims=(0, 1),
+				xlabel="number of draws", ylabel="fraction of events so far")
+	plot!(left, n, running; lw=2, color="#1b9e77", label="observed")
+	hline!(left, [probability]; color=:black, ls=:dash, label="p")
+	right = histogram(draws; bins=0:0.05:1, color="#8f9cad", label=nothing,
+					  xlabel="uniform random number U", ylabel="count")
+	vline!(right, [probability]; color="#1b9e77", lw=2, label="threshold")
+	plot(left, right; layout=(1, 2), size=(760, 300), margin=4Plots.mm)
+end
+
+# ╔═╡ 8f53daa3-0c7d-4594-a216-7f97e37a08cb
+decision = use_mine ? my_switch_decision : switch_decision;
+
 # ╔═╡ fdec30ae-cb73-42b9-ba1d-318a07efe36c
-(; vg, vs, kc, kr, n_filaments, first_seed, duration) = task3
+(; vg, vs, kc, kr, n_filaments, first_seed, duration) = task3;
+
+# ╔═╡ be0729de-fd95-4ac9-bde8-5a3087a471dd
+md"""
+#### The same run seen as a kymograph
+
+A kymograph shows the microtubule's extent at each time, with time running down. Its right edge is exactly the length trace. Filament to display: $(@bind shown_index Slider(1:n_filaments; default=1, show_value=true))
+"""
 
 # ╔═╡ 131a4ce6-a81c-484e-afe5-d2051107d668
 runs =[simulate_switching(; vg, vs, catastrophe=kc, rescue=kr, t_end=duration,
 						   dt=0.05, seed=first_seed + i - 1, decision)
-		for i in 1:n_filaments]
-
-# ╔═╡ be8925b8-0c46-424e-bcde-823fc4de688b
-md"Mark catastrophes, rescues and seed restarts on the figure: $(@bind mark_events CheckBox(default=false))"
+		for i in 1:n_filaments];
 
 # ╔═╡ 0c33f9a2-3dde-4f5f-afb1-89a7f3e5f96f
 trajectories_figure = let
@@ -253,13 +409,6 @@ let
 	""")
 end
 
-# ╔═╡ be0729de-fd95-4ac9-bde8-5a3087a471dd
-md"""
-#### The same run seen as a kymograph
-
-A kymograph shows the microtubule's extent at each time, with time running down. Its right edge is exactly the length trace. Filament to display: $(@bind shown_index Slider(1:n_filaments; default=1, show_value=true))
-"""
-
 # ╔═╡ 4d4e57b5-9e61-4cb2-8040-0bffd283eb79
 let
 	r = runs[shown_index]
@@ -276,41 +425,35 @@ let
 	plot(kymo, trace; layout=grid(1, 2; widths=[0.38, 0.62]), size=(760, 360), margin=4Plots.mm)
 end
 
-# ╔═╡ 481e889e-cbc4-4d1a-a18a-e21a19424980
-md"""
-✏️ **Task 3 notes.** Which input did I change, what did I predict, and what did I observe across several runs?
-
-...
-"""
-
-# ╔═╡ f3159d73-6133-4185-9929-2c971216d124
-md"""
-### Task 4 — Compare one change across several runs
-
-One trajectory is not enough to see the effect of a parameter. Here condition **A** uses the inputs of Task 3 and condition **B** multiplies **one** of them by a factor. Each run is summarized by one number; the plot shows every run and the mean ± standard error across runs. Press **Run comparison** to compute.
-
-The factor slider is logarithmic, so × 0.5 and × 2 are equally far from × 1. **Factor × 1 is a control:** A and B then differ only by their random seeds, which shows how large a "difference" chance alone produces.
-"""
-
-# ╔═╡ b8773a93-8571-4000-9b18-60a0a681a427
-@bind task4 confirm(PlutoUI.combine() do Child
-	md"""
-	| | |
-	|:---|:---|
-	| input changed in B | $(Child(:changed_input, Select([:catastrophe => "catastrophe rate k_c", :rescue => "rescue rate k_r", :vg => "growth speed v_g", :vs => "shrinkage speed v_s"]))) |
-	| factor | $(Child(:factor, Slider(round.(exp10.(range(-1, 1; length=41)); sigdigits=2); default=2.0, show_value=x -> "× $x"))) |
-	| runs per condition | $(Child(:runs_per_condition, Slider(4:2:20; default=8, show_value=true))) |
-	| summary of each run | $(Child(:observable, Select([:mean_length => "mean length (µm)", :catastrophes => "number of catastrophes", :growing_fraction => "fraction of time growing"]))) |
+# ╔═╡ 86754227-13ee-47b7-8d98-9d59ee43af54
+let
+	control = simulate_switching(; vg, catastrophe=0.0, rescue=0.0, t_end=duration, decision)
+	expected = 1 + vg * duration
+	observed = control.length[end]
+	again = simulate_switching(; vg, vs, catastrophe=kc, rescue=kr, t_end=duration, seed=first_seed, decision)
+	same_seed = again.length == runs[1].length
+	text = md"""
+	| check | expected | observed | |
+	|:---|---:|---:|:---:|
+	| no switching: ``L(0) + v_g \times`` duration | $(round(expected; digits=4)) µm | $(round(observed; digits=4)) µm | $(isapprox(observed, expected) ? "✓" : "✗") |
+	| same random seed, same trajectory | identical | $(same_seed ? "identical" : "different") | $(same_seed ? "✓" : "✗") |
 	"""
-end; label="Run comparison")
+	isapprox(observed, expected) && same_seed ? text : keep_working(text)
+end
+
+# ╔═╡ e3e144a4-93fc-4fdd-b437-d5c179518fca
+let
+	regime = switching_regime(; vg, vs, catastrophe=kc, rescue=kr)
+	observed = mean(mean(r.length) for r in runs)
+	drift = round(regime.drift; sigdigits=3)
+	measured = "mean over your $n_filaments runs of $duration s: **$(round(observed; digits=2)) µm**"
+	Markdown.parse(regime.bounded ?
+		"With the inputs above: ``J`` = $drift µm/s (bounded). Predicted long-time mean length **$(round(regime.mean_length; digits=2)) µm**; $measured." :
+		"With the inputs above: ``J`` = $drift µm/s ≥ 0, so on average the filaments keep growing; $measured.")
+end
 
 # ╔═╡ e4777b3b-4b12-45a7-b511-4e03cce2be4f
-(; changed_input, factor, runs_per_condition, observable) = task4
-
-# ╔═╡ 05d60531-5210-4127-a591-9ed10ec29ca6
-md"""
-✏️ **My prediction for B compared with A:** ...
-"""
+(; changed_input, factor, runs_per_condition, observable) = task4;
 
 # ╔═╡ f3488768-f999-43d8-be1e-17f796fe26ba
 comparison = let
@@ -323,7 +466,7 @@ comparison = let
 														  seed=offset + i, decision))
 							   for i in 1:runs_per_condition]
 	(; inputs_A, inputs_B, A=run_all(inputs_A, 1000), B=run_all(inputs_B, 2000))
-end
+end;
 
 # ╔═╡ bd97993b-d885-49bf-8a39-57396115aadd
 let
@@ -350,92 +493,6 @@ let
 	md"""
 	A: **$(f(mean(comparison.A))) ± $(f(se(comparison.A)))** — B: **$(f(mean(comparison.B))) ± $(f(se(comparison.B)))** (mean ± standard error over $(runs_per_condition) runs each).
 	"""
-end
-
-# ╔═╡ 551533a3-d81b-408c-b86b-09d34b5a34f8
-hint(md"""
-Standard errors are computed **across runs**, one summary per run. The thousands of time samples inside one trajectory are not independent experiments. If the two error bars overlap strongly, add runs before drawing a conclusion.
-""")
-
-# ╔═╡ 31811497-14bc-447e-b354-78b30b508f10
-md"""
-## 3. Validate, then explain
-
-**Validation.** Disable catastrophe and rescue. Starting in the growing state, the final length must equal the initial length plus ``v_g`` times the duration. This checks your use of parameters and time units. It does not validate the biological assumptions.
-"""
-
-# ╔═╡ 86754227-13ee-47b7-8d98-9d59ee43af54
-let
-	control = simulate_switching(; vg, catastrophe=0.0, rescue=0.0, t_end=duration, decision)
-	expected = 1 + vg * duration
-	observed = control.length[end]
-	again = simulate_switching(; vg, vs, catastrophe=kc, rescue=kr, t_end=duration, seed=first_seed, decision)
-	same_seed = again.length == runs[1].length
-	text = md"""
-	| check | expected | observed | |
-	|:---|---:|---:|:---:|
-	| no switching: ``L(0) + v_g \times`` duration | $(round(expected; digits=4)) µm | $(round(observed; digits=4)) µm | $(isapprox(observed, expected) ? "✓" : "✗") |
-	| same random seed, same trajectory | identical | $(same_seed ? "identical" : "different") | $(same_seed ? "✓" : "✗") |
-	"""
-	isapprox(observed, expected) && same_seed ? text : keep_working(text)
-end
-
-# ╔═╡ e8be973f-2e23-4be7-9079-849d579c6e43
-md"""
-**Discuss.**
-
-* Which inputs can be measured from a kymograph?
-* Is "growing/shrinking" a molecular state or a description of observed behavior?
-* Why do identical parameters not imply identical trajectories?
-* Can this model explain *why* hydrolysis affects catastrophe?
-"""
-
-# ╔═╡ 410f5f0f-c20c-4ce7-8684-7d679f2d3ca8
-md"""
-✏️ **My answers**
-
-* What each input means: ...
-* What randomness changes: ...
-* What is missing from this model: ...
-"""
-
-# ╔═╡ 4c62d040-fb88-4073-81ea-7dbb7d273a08
-Foldable("Going further (optional): bounded or unbounded growth?", md"""
-Without the seed boundary, a filament switching between growth and shrinkage moves on average with velocity
-
-```math
-J = \frac{v_g\,k_r - v_s\,k_c}{k_c + k_r}.
-```
-
-If ``J < 0``, the length stays near the seed and, over long times, follows an exponential distribution with mean ``\bar L = v_g v_s / (v_s k_c - v_g k_r)``. If ``J > 0``, the filament grows without bound on average [2]. Compare the prediction below with the mean lengths in the Task 3 table; use the longest duration, because a short run does not sample the long-time distribution.
-""")
-
-# ╔═╡ e3e144a4-93fc-4fdd-b437-d5c179518fca
-let
-	regime = switching_regime(; vg, vs, catastrophe=kc, rescue=kr)
-	observed = mean(mean(r.length) for r in runs)
-	drift = round(regime.drift; sigdigits=3)
-	measured = "mean over your $n_filaments runs of $duration s: **$(round(observed; digits=2)) µm**"
-	Markdown.parse(regime.bounded ?
-		"With the inputs above: ``J`` = $drift µm/s (bounded). Predicted long-time mean length **$(round(regime.mean_length; digits=2)) µm**; $measured." :
-		"With the inputs above: ``J`` = $drift µm/s ≥ 0, so on average the filaments keep growing; $measured.")
-end
-
-# ╔═╡ bedd9cd4-f077-459f-9098-91f67cefcfbc
-md"""
-## Minimum output
-
-* One overlay of trajectories (use the download button under the figure; the title records the inputs).
-* A short explanation of what each input means, what randomness changes, and what is missing from this model.
-* **AI log:** if you used AI, note the substantive prompt, the suggestion you used, the check you made, and the remaining uncertainty.
-"""
-
-# ╔═╡ f37e4dd6-1dbb-4625-b2e4-4770efb1cb20
-let
-	home = notebook_link(joinpath(@__DIR__, "..", "Notebook.pluto.jl"), "Back to the course home page")
-	next = notebook_link(joinpath(@__DIR__, "02_connect_to_experiments.pluto.jl"),
-						 "Next: afternoon 2 — connect simulations to experiments")
-	HTML("<hr>" * home.content * next.content)
 end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -1771,9 +1828,6 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─f4f5232b-f260-4583-a482-5f8e868ddf6e
-# ╟─404b4ddb-bdf2-40c0-9e1e-c581e51bee04
-# ╠═3778e16d-a37b-46f7-8020-34fe8328a768
-# ╠═3ef7fa5c-e881-4c07-b978-d39962b037d9
 # ╟─ff3c5c43-cc3d-4119-bd87-98c9dafa0301
 # ╟─4be4ef00-aff1-42db-8113-e4296b126563
 # ╟─90193ee9-c914-49cb-b931-bba347c8da52
@@ -1782,21 +1836,19 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─f70a9861-888a-42a6-abe5-1529b32316b5
 # ╠═24ccc14a-98e1-40f4-9bc2-96b95d42fab3
 # ╟─eb6a5904-c408-49b2-bf22-d13875f6afe6
-# ╟─400fbc0b-1a97-4a88-bd89-2341c1a4c23f
 # ╟─8ee28c4d-1509-4e8c-a934-e21fa24fc1f4
 # ╟─86224515-c2cf-4324-8508-a1e29eb78534
 # ╟─a2d47a82-5fe6-4e48-8e6b-82db55fb4ed0
 # ╟─0f6d496a-e9a1-4307-b9d7-1a01a80c9e98
+# ╟─d5b32591-9dad-4745-b0ec-9848a4519e6b
 # ╟─e62d488e-bf7d-4237-9c02-1c8b298d876e
 # ╠═c35913e5-bb4e-4469-8c28-2b4ab86507ef
 # ╟─4e5855c1-7cfc-4866-a713-320062884a83
 # ╟─7b7ba41d-12bf-43a1-9401-3542e65d0329
-# ╟─8f53daa3-0c7d-4594-a216-7f97e37a08cb
+# ╟─5abfb83e-44c1-4698-bbc3-601a7a533dd8
 # ╟─c3ee2fa2-45c2-48da-95db-77d4f569aa55
 # ╟─1314ee2a-141e-4819-9901-9337b02aa63e
-# ╠═9c85bc45-f0fa-4221-82d0-695171853c7e
-# ╠═fdec30ae-cb73-42b9-ba1d-318a07efe36c
-# ╟─131a4ce6-a81c-484e-afe5-d2051107d668
+# ╟─9c85bc45-f0fa-4221-82d0-695171853c7e
 # ╟─be8925b8-0c46-424e-bcde-823fc4de688b
 # ╟─0c33f9a2-3dde-4f5f-afb1-89a7f3e5f96f
 # ╟─13ccadb7-ff07-47e1-a3c3-d14c7411cd69
@@ -1804,14 +1856,14 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─be0729de-fd95-4ac9-bde8-5a3087a471dd
 # ╟─4d4e57b5-9e61-4cb2-8040-0bffd283eb79
 # ╠═481e889e-cbc4-4d1a-a18a-e21a19424980
+# ╟─d498eb74-2408-44b6-8c34-82c34adbed2c
 # ╟─f3159d73-6133-4185-9929-2c971216d124
 # ╟─b8773a93-8571-4000-9b18-60a0a681a427
-# ╟─e4777b3b-4b12-45a7-b511-4e03cce2be4f
 # ╠═05d60531-5210-4127-a591-9ed10ec29ca6
-# ╟─f3488768-f999-43d8-be1e-17f796fe26ba
 # ╟─bd97993b-d885-49bf-8a39-57396115aadd
 # ╟─9687ba0d-59d4-4d96-9b61-a87183bd60a6
 # ╟─551533a3-d81b-408c-b86b-09d34b5a34f8
+# ╟─21299fab-1de0-4da9-9905-8cee1d28fce3
 # ╟─31811497-14bc-447e-b354-78b30b508f10
 # ╟─86754227-13ee-47b7-8d98-9d59ee43af54
 # ╟─e8be973f-2e23-4be7-9079-849d579c6e43
@@ -1820,5 +1872,14 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 # ╟─e3e144a4-93fc-4fdd-b437-d5c179518fca
 # ╟─bedd9cd4-f077-459f-9098-91f67cefcfbc
 # ╟─f37e4dd6-1dbb-4625-b2e4-4770efb1cb20
+# ╟─3778e16d-a37b-46f7-8020-34fe8328a768
+# ╟─3ef7fa5c-e881-4c07-b978-d39962b037d9
+# ╟─400fbc0b-1a97-4a88-bd89-2341c1a4c23f
+# ╟─8f53daa3-0c7d-4594-a216-7f97e37a08cb
+# ╟─fdec30ae-cb73-42b9-ba1d-318a07efe36c
+# ╟─131a4ce6-a81c-484e-afe5-d2051107d668
+# ╟─e4777b3b-4b12-45a7-b511-4e03cce2be4f
+# ╟─f3488768-f999-43d8-be1e-17f796fe26ba
+# ╟─404b4ddb-bdf2-40c0-9e1e-c581e51bee04
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

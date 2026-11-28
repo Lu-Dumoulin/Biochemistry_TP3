@@ -73,46 +73,6 @@ md"""
 | my CSV file | $(@bind uploaded FilePicker()) |
 """
 
-# ╔═╡ 1d0d4968-10d8-409c-a31a-679b3dfb7e7e
-upload_result = if data_choice == "upload" && uploaded !== nothing
-	try
-		read_segments(IOBuffer(uploaded["data"]))
-	catch e
-		e
-	end
-end
-
-# ╔═╡ ece74bb3-798b-4a0d-b907-5ee513245ab2
-all_rows = upload_result isa Vector ? upload_result :
-	read_segments(joinpath(@__DIR__, "..", "data", "synthetic_segments.csv"))
-
-# ╔═╡ 2c924071-452f-4679-bb40-31a92f37587a
-if data_choice == "upload" && uploaded === nothing
-	warning_box(md"No file uploaded yet: the analysis below still uses the **synthetic** fallback.")
-elseif upload_result isa Exception
-	danger(Markdown.parse("""
-	**Your file could not be read**, so the analysis below still uses the **synthetic** fallback.
-
-	$(sprint(showerror, upload_result))
-
-	Correct the file and upload it again.
-	"""))
-else
-	md""
-end
-
-# ╔═╡ 7f4169cf-0f87-4496-aca2-dece93caa172
-md"Condition to analyze: $(@bind condition Select(unique([r.condition for r in all_rows])))"
-
-# ╔═╡ 54df2741-2837-47fa-bab0-5d05fab33015
-rows = filter(r -> r.condition == condition, all_rows)
-
-# ╔═╡ fab35815-c8ad-4bb1-98a4-ca8e22b738d2
-is_synthetic = any(r -> occursin("SYNTHETIC", uppercase(r.source)), rows)
-
-# ╔═╡ 1f4df337-ef06-4786-8f8a-54f6264999c8
-data_label = is_synthetic ? "SYNTHETIC data" : "experimental data ($condition)"
-
 # ╔═╡ d1506cce-b374-4499-920a-c8c8edbecc71
 md"""
 ## 2. A frequency needs the correct denominator
@@ -147,34 +107,23 @@ md"""
 Speeds, event counts and times at risk for the selected data.
 """
 
-# ╔═╡ 1b908676-7e18-439d-8c55-938263cbc01a
-stats = summarize_segments(rows)
-
-# ╔═╡ afc84f94-fa99-4088-a899-670bdfacf8e8
-let
-	f(x) = round(x; sigdigits=4)
-	Markdown.parse("""
-	**$data_label** — $(stats.n_tracks) tracks, $(stats.n_segments) segments.
-
-	| quantity | estimate | from |
-	|:---|---:|:---|
-	| growth speed ``v_g`` | $(f(stats.vg)) µm/s | pooled growth distance / growing time |
-	| shrinkage speed ``v_s`` | $(f(stats.vs)) µm/s | pooled shrinkage distance / shrinking time |
-	| catastrophe rate ``k_c`` | $(f(stats.catastrophe)) /s | $(stats.n_catastrophes) catastrophes / $(f(stats.growing_time)) s growing |
-	| rescue rate ``k_r`` | $(f(stats.rescue)) /s | $(stats.n_rescues) rescues / $(f(stats.shrinking_time)) s shrinking |
-	""")
-end
-
 # ╔═╡ bd51e02a-198b-4f81-917e-7bf3167b0007
 md"""
-A small calculation to understand rather than a program to write: the catastrophe rate by hand. **EDIT** the second line to compute the rescue rate the same way, and compare with the table.
+A small calculation to understand rather than a program to write: the catastrophe rate by hand (first line) and the rescue rate the same way (second line). Read both lines: which events are counted, and which time is used? Compare both numbers with the table.
 """
 
-# ╔═╡ 297e969b-d634-4716-a5c2-09c61f227bc4
-my_catastrophe_rate = stats.n_catastrophes / stats.growing_time
+# ╔═╡ 438e0549-e61c-43e0-8bea-89d2b6da8935
+md"""
+!!! info "Ask yourself — Task 1"
+    *(answer in your notes)*
 
-# ╔═╡ 45509266-b98d-42d9-8f85-4ce1df1be916
-my_rescue_rate = stats.n_rescues / stats.shrinking_time
+    * **Why does each rate have its own denominator?**
+        * *During which time can a catastrophe happen? And a rescue?*
+    * **Which segments add time but no event?**
+        * *What happens to a growth phase still running at the end of the movie?*
+    * **If you divided by the whole movie length, would the catastrophe rate be larger or smaller?**
+        * *Can a microtubule have a catastrophe while it is shrinking?*
+"""
 
 # ╔═╡ 67b009c1-34cb-49b1-91c1-a687b697f253
 md"""
@@ -183,27 +132,22 @@ md"""
 The intervals below come from resampling **whole tracks** with replacement (bootstrap): tracks are the independent units, not segments or time points. Few tracks or zero event counts can make these intervals uninformative. If one state has no observed time, ask for the fallback data.
 """
 
-# ╔═╡ bf9d64da-3686-45e1-be91-08fb2563d22b
-bootstrap = bootstrap_tracks(rows; repeats=400)
+# ╔═╡ a7047db7-de3e-43e8-855c-2d145ef578fd
+md"""
+!!! info "Ask yourself — Task 2"
+    *(answer in your notes)*
 
-# ╔═╡ 76884dbb-5861-4c21-8b0e-f0f72ee8b54d
-let
-	f(x) = round(x; sigdigits=3)
-	line(name, k, unit) = "| $name | $(f(stats[k])) $unit | $(f(bootstrap[k][1])) – $(f(bootstrap[k][2])) $unit |"
-	table = Markdown.parse("""
-	| quantity | estimate | approximate 95 % interval |
-	|:---|---:|:---|
-	$(line("growth speed", :vg, "µm/s"))
-	$(line("shrinkage speed", :vs, "µm/s"))
-	$(line("catastrophe rate", :catastrophe, "/s"))
-	$(line("rescue rate", :rescue, "/s"))
-	""")
-	if stats.n_rescues == 0 || stats.n_catastrophes == 0
-		Markdown.MD([table, warning_box(md"Zero observed events of one kind: the interval cannot exclude a positive rate. Zero observed rescues does not establish a zero rescue rate.")])
-	else
-		table
-	end
-end
+    * **Which rate is the least precise?**
+        * *Count its events: how many rescues, how many catastrophes?*
+    * **Why can an interval have zero width?**
+        * *How much do the speeds vary from one segment to the next in these data?*
+    * **If you use the synthetic data (made with a rescue rate of 0.03 per s): is 0.03 inside its interval?**
+        * *If you repeated the whole experiment 20 times, how often should a 95 % interval miss the true value?*
+    * **Why resample whole tracks, and not segments?**
+        * *Are two segments of the same microtubule independent?*
+    * **No rescue observed: is the rescue rate zero?**
+        * *How long did the microtubules shrink in total?*
+"""
 
 # ╔═╡ 250a2131-3f10-4fd5-a838-52b7728c182f
 md"""
@@ -212,70 +156,25 @@ md"""
 Simulate tracks with the estimated inputs, cut each simulated trajectory into segments exactly like a kymograph, and apply **the same analysis** to both. Visual resemblance alone is insufficient: compare the same observables. By default, the simulation matches your data: same number of tracks, same mean observation time per track.
 """
 
-# ╔═╡ f6aad993-9228-4e57-88ee-5d71c910fda1
-@bind task3 confirm(PlutoUI.combine() do Child
-	md"""
-	| | |
-	|:---|:---|
-	| simulated tracks | $(Child(:n_sim, Slider(2:40; default=clamp(stats.n_tracks, 2, 40), show_value=true))) |
-	| observation time per track (s) | $(Child(:movie, Slider(100:100:3000; default=clamp(100 * ceil(Int, (stats.growing_time + stats.shrinking_time) / stats.n_tracks / 100), 100, 3000), show_value=true))) |
-	| first random seed | $(Child(:first_seed, NumberField(0:10_000; default=100))) |
-	"""
-end; label="Run simulations")
-
-# ╔═╡ d227b857-c0f1-4600-9491-c75f91c61062
-fit = (; vg=stats.vg, vs=stats.vs, catastrophe=stats.catastrophe, rescue=stats.rescue)
-
-# ╔═╡ b16ac4a4-1c1f-4142-93f0-eab6ee16ab27
-sim_runs = [simulate_switching(; fit..., t_end=task3.movie, seed=task3.first_seed + i)
-			for i in 1:task3.n_sim]
-
-# ╔═╡ 3bf5f5a5-c1b8-428f-beea-0195a62a250e
-sim_rows = reduce(vcat, [simulated_segments(r; track=i) for (i, r) in enumerate(sim_runs)])
-
-# ╔═╡ ca7346b1-e569-4e4f-85bd-d97fc372976a
-sim_stats = summarize_segments(sim_rows)
-
-# ╔═╡ 2a388e3d-48b2-407b-a8e1-fa3b46ef6678
-comparison_figure = let
-	traces = plot(; xlabel="Time (s)", ylabel="Extension (µm)", legend=false,
-				  title="SIMULATION with the inputs estimated from $data_label", titlefontsize=9)
-	for r in sim_runs[1:min(end, 6)]
-		plot!(traces, r.t, r.length; lw=1)
-	end
-	complete(rs, state, ending) = [r.duration_s for r in rs if r.state == state && r.end_event == ending]
-	bins = range(0, maximum(vcat(complete(rows, "G", "catastrophe"), complete(sim_rows, "G", "catastrophe"), [1.0])); length=16)
-	durations = histogram(complete(rows, "G", "catastrophe"); bins, normalize=:pdf, alpha=0.5,
-						  color="#8f9cad", label=data_label, xlabel="Growth episode duration (s)",
-						  ylabel="density", title="Growth episodes ending in a catastrophe", titlefontsize=9)
-	histogram!(durations, complete(sim_rows, "G", "catastrophe"); bins, normalize=:pdf, alpha=0.5,
-			   color="#1b9e77", label="simulation")
-	plot(traces, durations; layout=(1, 2), size=(780, 320), margin=4Plots.mm)
-end
-
-# ╔═╡ 865f9ccd-0069-4872-9f90-5d3be42734f8
-DownloadButton(repr(MIME("image/png"), comparison_figure), "afternoon2_comparison.png")
-
-# ╔═╡ f80bc7a6-a0c6-43d5-b5c4-aa4645a66d8a
-let
-	f(x) = round(x; sigdigits=3)
-	inside(k) = bootstrap[k][1] <= sim_stats[k] <= bootstrap[k][2] ? "✓" : "✗"
-	line(name, k, unit) = "| $name | $(f(stats[k])) $unit | $(f(sim_stats[k])) $unit | $(inside(k)) |"
-	Markdown.parse("""
-	| same analysis applied to | $data_label | simulation | simulation inside the data's 95 % interval |
-	|:---|---:|---:|:---:|
-	$(line("growth speed", :vg, "µm/s"))
-	$(line("shrinkage speed", :vs, "µm/s"))
-	$(line("catastrophe rate", :catastrophe, "/s"))
-	$(line("rescue rate", :rescue, "/s"))
-	| catastrophes / rescues | $(stats.n_catastrophes) / $(stats.n_rescues) | $(sim_stats.n_catastrophes) / $(sim_stats.n_rescues) | |
-	""")
-end
-
 # ╔═╡ b5732fc8-b296-4e63-a874-ec16f2338cd8
 hint(md"""
 The simulation uses the estimated inputs, so agreement on these four numbers is expected and checks the analysis rather than the model. The duration histogram is a sharper test: the model assumes a constant catastrophe rate, which predicts exponentially distributed growth durations. A real microtubule whose catastrophe probability increases with its age would not follow it.
 """)
+
+# ╔═╡ 6e57bac2-7f76-48a0-90f9-8dadbf4da391
+md"""
+!!! info "Ask yourself — Task 3"
+    *(answer in your notes)*
+
+    * **The simulation uses your four estimates: why should they come back? So what does an agreement test?**
+        * *Would the estimates come back even if real microtubules followed other rules?*
+    * **Do the growth durations have the same shape in the data and in the simulation?**
+        * *Look at the histograms: many very short growths, or a peak?*
+    * **What would it mean if real microtubules rarely had very short growths?**
+        * *What does a constant catastrophe rate predict for very short growths?*
+    * **How much do the estimates move with another random seed?**
+        * *Is that change larger than the difference between data and simulation?*
+"""
 
 # ╔═╡ ff26e8ae-73bd-48bb-a701-470eebc85ebd
 md"""
@@ -299,42 +198,26 @@ Describe one feature of a treatment by changing **one** effective input. Can **a
 	"""
 end; label="Run comparison")
 
-# ╔═╡ fea02eb6-e5b8-4be7-8427-14f947b6da21
-change_comparison = let
-	conditions = ["estimated" => fit,
-				  "$(task4.input1) × $(task4.factor1)" => merge(fit, (; task4.input1 => task4.factor1 * fit[task4.input1])),
-				  "$(task4.input2) × $(task4.factor2)" => merge(fit, (; task4.input2 => task4.factor2 * fit[task4.input2]))]
-	summary(r) = task4.observable == :mean_length ? mean(r.length) :
-				 task4.observable == :max_length ? maximum(r.length) :
-				 task4.observable == :catastrophes ? switching_statistics(r).catastrophes :
-				 r.exposure.G / r.t[end]
-	[name => [summary(simulate_switching(; inputs..., t_end=task4.duration, seed=1000k + i))
-			  for i in 1:task4.runs]
-	 for (k, (name, inputs)) in enumerate(conditions)]
-end
-
-# ╔═╡ fbee5bd9-b348-4d67-a9e3-d7ce7cd50fe8
-let
-	labels = Dict(:mean_length => "mean length (µm)", :max_length => "maximum length (µm)",
-				  :catastrophes => "catastrophes per run", :growing_fraction => "fraction of time growing")
-	se(x) = std(x) / sqrt(length(x))
-	fig = plot(; xticks=(1:3, first.(change_comparison)), xlims=(0.5, 3.5), ylabel=labels[task4.observable],
-			   legend=:outertopright, size=(680, 320), margin=4Plots.mm,
-			   title="SIMULATION, $(task4.runs) runs per condition, $(task4.duration) s each", titlefontsize=9)
-	jitter = 0.08 .* range(-1, 1; length=task4.runs)
-	for (k, (_, values)) in enumerate(change_comparison)
-		scatter!(fig, k .+ jitter, values; color="#8f9cad", ms=5, msw=0, label=k == 1 ? "one run" : nothing)
-		scatter!(fig, [k], [mean(values)]; yerror=[se(values)], color=:black, marker=:hline, ms=7, msw=2,
-				 label=k == 1 ? "mean ± SE" : nothing)
-	end
-	fig
-end
-
 # ╔═╡ 466eec9a-373b-40e9-8516-a4d13733180d
 md"""
 ✏️ **Task 4 notes.** Which feature of the treatment did I try to reproduce? Did two different changes give a similar result? Why is this insufficient to identify the drug's molecular mechanism?
 
 ...
+"""
+
+# ╔═╡ de4f96e0-1ad1-43b0-98ee-4e4304b99c06
+md"""
+!!! info "Ask yourself — Task 4"
+    *(answer in your notes)*
+
+    * **Do both changes give the same mean length?**
+        * *Compare the three conditions in the figure.*
+    * **Which summary tells them apart?**
+        * *Try another summary: the fraction of time growing, the number of catastrophes…*
+    * **Which experiment would distinguish them?**
+        * *Which of the four inputs can you measure directly on a kymograph?*
+    * **Why can this not identify the molecular mechanism of a drug?**
+        * *Does the model contain any molecule the drug could bind to?*
 """
 
 # ╔═╡ a54c9d44-9238-4b32-9e0b-bf549dbf0d05
@@ -365,6 +248,17 @@ let
 	""")
 end
 
+# ╔═╡ 4be3bdd5-7e2f-4322-8f93-34c993868bdd
+md"""
+!!! info "Ask yourself — numerical control"
+    *(answer in your notes)*
+
+    * **Why can a single run change when the time step changes, with the same seed?**
+        * *With a smaller step, are there as many random draws?*
+    * **What should you compare instead?**
+        * *Is the difference between the averages smaller than their standard errors?*
+"""
+
 # ╔═╡ 6e42e1e1-67be-42e0-afcb-74796c98d318
 md"""
 ### Observation control: what the microscope samples
@@ -377,8 +271,248 @@ The experimental handout images every 3 seconds. Compare a simulated trajectory 
 | random seed | $(@bind sampling_seed NumberField(0:10_000; default=5)) |
 """
 
+# ╔═╡ ee981d88-1383-4bd5-9ec9-4813976d7e64
+md"""
+!!! info "Ask yourself — observation control"
+    *(answer in your notes)*
+
+    * **Which events are missed when images are 10 or 20 s apart?**
+        * *How long does a shrinkage last? And a short growth before a new catastrophe?*
+    * **Would the measured rates change?**
+        * *If a short shrinkage followed by a rescue is missed, what do you count instead?*
+"""
+
+# ╔═╡ ef305065-7226-4709-829b-04860164b564
+md"""
+## 4. Discuss
+
+* Which of the four inputs is the least well determined by your data, and why?
+    * *Which one rests on the fewest events?*
+* Can a change of one effective input describe a drug condition? Can it identify the drug's molecular mechanism?
+    * *In Task 4, could two different changes give the same result?*
+* Short simulations and selected experimental tracks need not sample a stationary population. What does that change in your comparison?
+    * *Does the mean length still change with time at the end of a simulation?*
+"""
+
+# ╔═╡ 1a70b06a-a522-466e-bb17-242592b1e73a
+md"""
+✏️ **My answers**
+
+* What the effective model can tell me: ...
+* What it cannot tell me: ...
+"""
+
+# ╔═╡ 96b548f9-41bf-4aa5-a382-63a6baa940af
+md"""
+## Minimum output
+
+* A parameter summary (Task 1 and 2 tables), with the data source stated.
+* A comparison figure (download button under the figure).
+* One explanation of what the effective model can and cannot tell you.
+* Your predictions (✏️ cells) and what you observed: say where you were wrong, and why. A wrong prediction, well explained, is a good result.
+* **Label synthetic results as synthetic** in every figure and caption.
+* **AI log:** substantive prompt, suggestion used, check made, remaining uncertainty.
+"""
+
+# ╔═╡ ab264e04-ab0e-4840-b84f-cd7b36d74213
+let
+	home = notebook_link(joinpath(@__DIR__, "..", "Notebook.pluto.jl"), "Back to the course home page")
+	next = notebook_link(joinpath(@__DIR__, "03_subunits_and_hydrolysis.pluto.jl"),
+						 "Next: afternoon 3 — addition, loss and hydrolysis")
+	HTML("<hr>" * home.content * next.content)
+end
+
+# ╔═╡ 1d0d4968-10d8-409c-a31a-679b3dfb7e7e
+upload_result = if data_choice == "upload" && uploaded !== nothing
+	try
+		read_segments(IOBuffer(uploaded["data"]))
+	catch e
+		e
+	end
+end
+
+# ╔═╡ 2c924071-452f-4679-bb40-31a92f37587a
+if data_choice == "upload" && uploaded === nothing
+	warning_box(md"No file uploaded yet: the analysis below still uses the **synthetic** fallback.")
+elseif upload_result isa Exception
+	danger(Markdown.parse("""
+	**Your file could not be read**, so the analysis below still uses the **synthetic** fallback.
+
+	$(sprint(showerror, upload_result))
+
+	Correct the file and upload it again.
+	"""))
+else
+	md""
+end
+
+# ╔═╡ ece74bb3-798b-4a0d-b907-5ee513245ab2
+all_rows = upload_result isa Vector ? upload_result :
+	read_segments(joinpath(@__DIR__, "..", "data", "synthetic_segments.csv"));
+
+# ╔═╡ 7f4169cf-0f87-4496-aca2-dece93caa172
+md"Condition to analyze: $(@bind condition Select(unique([r.condition for r in all_rows])))"
+
+# ╔═╡ 54df2741-2837-47fa-bab0-5d05fab33015
+rows = filter(r -> r.condition == condition, all_rows);
+
+# ╔═╡ fab35815-c8ad-4bb1-98a4-ca8e22b738d2
+is_synthetic = any(r -> occursin("SYNTHETIC", uppercase(r.source)), rows);
+
+# ╔═╡ 1f4df337-ef06-4786-8f8a-54f6264999c8
+data_label = is_synthetic ? "SYNTHETIC data" : "experimental data ($condition)";
+
+# ╔═╡ 1b908676-7e18-439d-8c55-938263cbc01a
+stats = summarize_segments(rows);
+
+# ╔═╡ afc84f94-fa99-4088-a899-670bdfacf8e8
+let
+	f(x) = round(x; sigdigits=4)
+	Markdown.parse("""
+	**$data_label** — $(stats.n_tracks) tracks, $(stats.n_segments) segments.
+
+	| quantity | estimate | from |
+	|:---|---:|:---|
+	| growth speed ``v_g`` | $(f(stats.vg)) µm/s | pooled growth distance / growing time |
+	| shrinkage speed ``v_s`` | $(f(stats.vs)) µm/s | pooled shrinkage distance / shrinking time |
+	| catastrophe rate ``k_c`` | $(f(stats.catastrophe)) /s | $(stats.n_catastrophes) catastrophes / $(f(stats.growing_time)) s growing |
+	| rescue rate ``k_r`` | $(f(stats.rescue)) /s | $(stats.n_rescues) rescues / $(f(stats.shrinking_time)) s shrinking |
+	""")
+end
+
+# ╔═╡ 297e969b-d634-4716-a5c2-09c61f227bc4
+my_catastrophe_rate = stats.n_catastrophes / stats.growing_time
+
+# ╔═╡ 45509266-b98d-42d9-8f85-4ce1df1be916
+my_rescue_rate = stats.n_rescues / stats.shrinking_time
+
+# ╔═╡ f6aad993-9228-4e57-88ee-5d71c910fda1
+@bind task3 confirm(PlutoUI.combine() do Child
+	md"""
+	| | |
+	|:---|:---|
+	| simulated tracks | $(Child(:n_sim, Slider(2:40; default=clamp(stats.n_tracks, 2, 40), show_value=true))) |
+	| observation time per track (s) | $(Child(:movie, Slider(100:100:3000; default=clamp(100 * ceil(Int, (stats.growing_time + stats.shrinking_time) / stats.n_tracks / 100), 100, 3000), show_value=true))) |
+	| first random seed | $(Child(:first_seed, NumberField(0:10_000; default=100))) |
+	"""
+end; label="Run simulations")
+
+# ╔═╡ bf9d64da-3686-45e1-be91-08fb2563d22b
+bootstrap = bootstrap_tracks(rows; repeats=400);
+
+# ╔═╡ 76884dbb-5861-4c21-8b0e-f0f72ee8b54d
+let
+	f(x) = round(x; sigdigits=3)
+	line(name, k, unit) = "| $name | $(f(stats[k])) $unit | $(f(bootstrap[k][1])) – $(f(bootstrap[k][2])) $unit |"
+	table = Markdown.parse("""
+	| quantity | estimate | approximate 95 % interval |
+	|:---|---:|:---|
+	$(line("growth speed", :vg, "µm/s"))
+	$(line("shrinkage speed", :vs, "µm/s"))
+	$(line("catastrophe rate", :catastrophe, "/s"))
+	$(line("rescue rate", :rescue, "/s"))
+	""")
+	if stats.n_rescues == 0 || stats.n_catastrophes == 0
+		Markdown.MD([table, warning_box(md"Zero observed events of one kind: the interval cannot exclude a positive rate. Zero observed rescues does not establish a zero rescue rate.")])
+	else
+		table
+	end
+end
+
+# ╔═╡ d227b857-c0f1-4600-9491-c75f91c61062
+fit = (; vg=stats.vg, vs=stats.vs, catastrophe=stats.catastrophe, rescue=stats.rescue);
+
+# ╔═╡ b16ac4a4-1c1f-4142-93f0-eab6ee16ab27
+sim_runs = [simulate_switching(; fit..., t_end=task3.movie, seed=task3.first_seed + i)
+			for i in 1:task3.n_sim];
+
+# ╔═╡ 3bf5f5a5-c1b8-428f-beea-0195a62a250e
+sim_rows = reduce(vcat, [simulated_segments(r; track=i) for (i, r) in enumerate(sim_runs)]);
+
+# ╔═╡ c7289ddf-b4b4-4399-8306-638b97eaaa9b
+sim_bootstrap = length(sim_runs) >= 2 ? bootstrap_tracks(sim_rows; repeats=400) : nothing;
+
+# ╔═╡ 2a388e3d-48b2-407b-a8e1-fa3b46ef6678
+comparison_figure = let
+	traces = plot(; xlabel="Time (s)", ylabel="Extension (µm)", legend=false,
+				  title="SIMULATION with the inputs estimated from $data_label", titlefontsize=9)
+	for r in sim_runs[1:min(end, 6)]
+		plot!(traces, r.t, r.length; lw=1)
+	end
+	complete(rs, state, ending) = [r.duration_s for r in rs if r.state == state && r.end_event == ending]
+	bins = range(0, maximum(vcat(complete(rows, "G", "catastrophe"), complete(sim_rows, "G", "catastrophe"), [1.0])); length=16)
+	durations = histogram(complete(rows, "G", "catastrophe"); bins, normalize=:pdf, alpha=0.5,
+						  color="#8f9cad", label=data_label, xlabel="Growth episode duration (s)",
+						  ylabel="density", title="Growth episodes ending in a catastrophe", titlefontsize=9)
+	histogram!(durations, complete(sim_rows, "G", "catastrophe"); bins, normalize=:pdf, alpha=0.5,
+			   color="#1b9e77", label="simulation")
+	plot(traces, durations; layout=(1, 2), size=(780, 320), margin=4Plots.mm)
+end
+
+# ╔═╡ 865f9ccd-0069-4872-9f90-5d3be42734f8
+DownloadButton(repr(MIME("image/png"), comparison_figure), "afternoon2_comparison.png")
+
+# ╔═╡ ca7346b1-e569-4e4f-85bd-d97fc372976a
+sim_stats = summarize_segments(sim_rows);
+
+# ╔═╡ f80bc7a6-a0c6-43d5-b5c4-aa4645a66d8a
+let
+	f(x) = round(x; sigdigits=3)
+	iv(b) = "$(f(b[1])) – $(f(b[2]))"
+	# consistent if the 95 % intervals of the data and of the simulation overlap (with a tiny
+	# tolerance: speeds of synthetic data can have intervals of zero width)
+	function overlap(k)
+		sim_bootstrap === nothing && return "–"
+		(a, b), (c, d) = bootstrap[k], sim_bootstrap[k]
+		any(isnan, (a, b, c, d)) && return "–"
+		tol = 0.01 * max(abs(b), abs(d))
+		max(a, c) <= min(b, d) + tol ? "✓" : "✗"
+	end
+	line(name, k, unit) = "| $name | $(f(stats[k])) ($(iv(bootstrap[k]))) $unit | $(sim_bootstrap === nothing ? f(sim_stats[k]) : "$(f(sim_stats[k])) ($(iv(sim_bootstrap[k])))") $unit | $(overlap(k)) |"
+	Markdown.parse("""
+	| same analysis applied to | $data_label (95 % interval) | simulation (95 % interval) | intervals overlap |
+	|:---|---:|---:|:---:|
+	$(line("growth speed", :vg, "µm/s"))
+	$(line("shrinkage speed", :vs, "µm/s"))
+	$(line("catastrophe rate", :catastrophe, "/s"))
+	$(line("rescue rate", :rescue, "/s"))
+	| catastrophes / rescues | $(stats.n_catastrophes) / $(stats.n_rescues) | $(sim_stats.n_catastrophes) / $(sim_stats.n_rescues) | |
+	""")
+end
+
+# ╔═╡ fea02eb6-e5b8-4be7-8427-14f947b6da21
+change_comparison = let
+	conditions = ["estimated" => fit,
+				  "$(task4.input1) × $(task4.factor1)" => merge(fit, (; task4.input1 => task4.factor1 * fit[task4.input1])),
+				  "$(task4.input2) × $(task4.factor2)" => merge(fit, (; task4.input2 => task4.factor2 * fit[task4.input2]))]
+	summary(r) = task4.observable == :mean_length ? mean(r.length) :
+				 task4.observable == :max_length ? maximum(r.length) :
+				 task4.observable == :catastrophes ? switching_statistics(r).catastrophes :
+				 r.exposure.G / r.t[end]
+	[name => [summary(simulate_switching(; inputs..., t_end=task4.duration, seed=1000k + i))
+			  for i in 1:task4.runs]
+	 for (k, (name, inputs)) in enumerate(conditions)]
+end;
+
+# ╔═╡ fbee5bd9-b348-4d67-a9e3-d7ce7cd50fe8
+let
+	labels = Dict(:mean_length => "mean length (µm)", :max_length => "maximum length (µm)",
+				  :catastrophes => "catastrophes per run", :growing_fraction => "fraction of time growing")
+	se(x) = std(x) / sqrt(length(x))
+	fig = plot(; xticks=(1:3, first.(change_comparison)), xlims=(0.5, 3.5), ylabel=labels[task4.observable],
+			   legend=:outertopright, size=(680, 320), margin=4Plots.mm,
+			   title="SIMULATION, $(task4.runs) runs per condition, $(task4.duration) s each", titlefontsize=9)
+	jitter = 0.08 .* range(-1, 1; length=task4.runs)
+	for (k, (_, values)) in enumerate(change_comparison)
+		scatter!(fig, k .+ jitter, values; color="#8f9cad", ms=5, msw=0, label=k == 1 ? "one run" : nothing)
+		scatter!(fig, [k], [mean(values)]; yerror=[se(values)], color=:black, marker=:hline, ms=7, msw=2,
+				 label=k == 1 ? "mean ± SE" : nothing)
+	end
+	fig
+end
+
 # ╔═╡ f2a2fed8-f1da-4a30-9972-ce65bb3f6194
-sampled_run = simulate_switching(; fit..., t_end=600, seed=sampling_seed)
+sampled_run = simulate_switching(; fit..., t_end=600, seed=sampling_seed);
 
 # ╔═╡ 64a73a05-e831-4c1e-8a79-bacdb5bca778
 let
@@ -397,42 +531,6 @@ let
 	segments = simulated_segments(sampled_run)
 	short = count(s -> s.duration_s < sampling, segments)
 	Markdown.parse("In this run, **$short of the $(length(segments))** growth or shrinkage segments last less than one sampling interval ($sampling s).")
-end
-
-# ╔═╡ ef305065-7226-4709-829b-04860164b564
-md"""
-## 4. Discuss
-
-* Which of the four inputs is the least well determined by your data, and why?
-* Can a change of one effective input describe a drug condition? Can it identify the drug's molecular mechanism?
-* Short simulations and selected experimental tracks need not sample a stationary population. What does that change in your comparison?
-"""
-
-# ╔═╡ 1a70b06a-a522-466e-bb17-242592b1e73a
-md"""
-✏️ **My answers**
-
-* What the effective model can tell me: ...
-* What it cannot tell me: ...
-"""
-
-# ╔═╡ 96b548f9-41bf-4aa5-a382-63a6baa940af
-md"""
-## Minimum output
-
-* A parameter summary (Task 1 and 2 tables), with the data source stated.
-* A comparison figure (download button under the figure).
-* One explanation of what the effective model can and cannot tell you.
-* **Label synthetic results as synthetic** in every figure and caption.
-* **AI log:** substantive prompt, suggestion used, check made, remaining uncertainty.
-"""
-
-# ╔═╡ ab264e04-ab0e-4840-b84f-cd7b36d74213
-let
-	home = notebook_link(joinpath(@__DIR__, "..", "Notebook.pluto.jl"), "Back to the course home page")
-	next = notebook_link(joinpath(@__DIR__, "03_subunits_and_hydrolysis.pluto.jl"),
-						 "Next: afternoon 3 — addition, loss and hydrolysis")
-	HTML("<hr>" * home.content * next.content)
 end
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -1768,57 +1866,64 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─86c2fc95-be71-40ef-8317-ce0baaa65366
-# ╟─01aec7d3-5715-4f61-9cd5-9909cb7e07af
-# ╠═34d3150b-fca0-4be7-8909-9d080352b732
-# ╠═e9342191-d20a-4f95-9e5c-398a19a6ca7d
 # ╟─9918771b-09ff-4dda-a70f-888aedd801ce
 # ╟─228e5929-aaad-4372-a380-cd6249a6decc
 # ╟─54c94352-9e81-491f-a998-5e07031b2f70
 # ╟─11d6e9ab-89d0-410f-b44a-2c3baae609bd
 # ╟─77d2eac1-b0a2-4ff4-8f1f-525affa9c53c
-# ╟─1d0d4968-10d8-409c-a31a-679b3dfb7e7e
-# ╟─ece74bb3-798b-4a0d-b907-5ee513245ab2
 # ╟─2c924071-452f-4679-bb40-31a92f37587a
 # ╟─7f4169cf-0f87-4496-aca2-dece93caa172
-# ╟─54df2741-2837-47fa-bab0-5d05fab33015
-# ╟─fab35815-c8ad-4bb1-98a4-ca8e22b738d2
-# ╟─1f4df337-ef06-4786-8f8a-54f6264999c8
 # ╟─d1506cce-b374-4499-920a-c8c8edbecc71
 # ╟─fc508059-1840-40a8-a53d-dfe53252facd
 # ╠═3478af0d-3e87-468e-9278-7e3e6d0a514d
 # ╟─8cb00662-2ec9-49a0-975f-c3f13c78180e
-# ╟─1b908676-7e18-439d-8c55-938263cbc01a
 # ╟─afc84f94-fa99-4088-a899-670bdfacf8e8
 # ╟─bd51e02a-198b-4f81-917e-7bf3167b0007
 # ╠═297e969b-d634-4716-a5c2-09c61f227bc4
 # ╠═45509266-b98d-42d9-8f85-4ce1df1be916
+# ╟─438e0549-e61c-43e0-8bea-89d2b6da8935
 # ╟─67b009c1-34cb-49b1-91c1-a687b697f253
-# ╟─bf9d64da-3686-45e1-be91-08fb2563d22b
 # ╟─76884dbb-5861-4c21-8b0e-f0f72ee8b54d
+# ╟─a7047db7-de3e-43e8-855c-2d145ef578fd
 # ╟─250a2131-3f10-4fd5-a838-52b7728c182f
 # ╟─f6aad993-9228-4e57-88ee-5d71c910fda1
-# ╟─d227b857-c0f1-4600-9491-c75f91c61062
-# ╟─b16ac4a4-1c1f-4142-93f0-eab6ee16ab27
-# ╟─3bf5f5a5-c1b8-428f-beea-0195a62a250e
-# ╟─ca7346b1-e569-4e4f-85bd-d97fc372976a
 # ╟─2a388e3d-48b2-407b-a8e1-fa3b46ef6678
 # ╟─865f9ccd-0069-4872-9f90-5d3be42734f8
 # ╟─f80bc7a6-a0c6-43d5-b5c4-aa4645a66d8a
 # ╟─b5732fc8-b296-4e63-a874-ec16f2338cd8
+# ╟─6e57bac2-7f76-48a0-90f9-8dadbf4da391
 # ╟─ff26e8ae-73bd-48bb-a701-470eebc85ebd
 # ╟─aa7caa0c-1945-471c-98a9-91114b5ae909
-# ╟─fea02eb6-e5b8-4be7-8427-14f947b6da21
 # ╟─fbee5bd9-b348-4d67-a9e3-d7ce7cd50fe8
 # ╠═466eec9a-373b-40e9-8516-a4d13733180d
+# ╟─de4f96e0-1ad1-43b0-98ee-4e4304b99c06
 # ╟─a54c9d44-9238-4b32-9e0b-bf549dbf0d05
 # ╟─f95e20d7-49c2-458d-8491-1a259c6746f6
+# ╟─4be3bdd5-7e2f-4322-8f93-34c993868bdd
 # ╟─6e42e1e1-67be-42e0-afcb-74796c98d318
-# ╟─f2a2fed8-f1da-4a30-9972-ce65bb3f6194
 # ╟─64a73a05-e831-4c1e-8a79-bacdb5bca778
 # ╟─c651b8ed-c4ee-465d-951e-c803dcc93887
+# ╟─ee981d88-1383-4bd5-9ec9-4813976d7e64
 # ╟─ef305065-7226-4709-829b-04860164b564
 # ╠═1a70b06a-a522-466e-bb17-242592b1e73a
 # ╟─96b548f9-41bf-4aa5-a382-63a6baa940af
 # ╟─ab264e04-ab0e-4840-b84f-cd7b36d74213
+# ╟─34d3150b-fca0-4be7-8909-9d080352b732
+# ╟─e9342191-d20a-4f95-9e5c-398a19a6ca7d
+# ╟─1d0d4968-10d8-409c-a31a-679b3dfb7e7e
+# ╟─ece74bb3-798b-4a0d-b907-5ee513245ab2
+# ╟─54df2741-2837-47fa-bab0-5d05fab33015
+# ╟─fab35815-c8ad-4bb1-98a4-ca8e22b738d2
+# ╟─1f4df337-ef06-4786-8f8a-54f6264999c8
+# ╟─1b908676-7e18-439d-8c55-938263cbc01a
+# ╟─bf9d64da-3686-45e1-be91-08fb2563d22b
+# ╟─d227b857-c0f1-4600-9491-c75f91c61062
+# ╟─b16ac4a4-1c1f-4142-93f0-eab6ee16ab27
+# ╟─3bf5f5a5-c1b8-428f-beea-0195a62a250e
+# ╟─c7289ddf-b4b4-4399-8306-638b97eaaa9b
+# ╟─ca7346b1-e569-4e4f-85bd-d97fc372976a
+# ╟─fea02eb6-e5b8-4be7-8427-14f947b6da21
+# ╟─f2a2fed8-f1da-4a30-9972-ce65bb3f6194
+# ╟─01aec7d3-5715-4f61-9cd5-9909cb7e07af
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

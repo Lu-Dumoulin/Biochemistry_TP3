@@ -434,13 +434,13 @@ function kymograph(movie, channel, line; width=3)
 end
 
 """
-    extend_line((r1, c1, r2, c2), px, (rows, cols))
+    extend_line((r1, c1, r2, c2), px, (rows, cols); after=px)
 
-The line lengthened by `px` pixels at both ends, as far as the image of size `(rows, cols)`
-allows, so that a kymograph shows the image around the microtubule. Returns the new line and how
+The line lengthened by `px` pixels before its start and `after` pixels after its end, as far as
+the image of size `(rows, cols)` allows, so that a kymograph shows the image around the microtubule. Returns the new line and how
 many pixels were added before the start (the shift of the kymograph columns).
 """
-function extend_line(line, px, imsize)
+function extend_line(line, px, imsize; after=px)
     r1, c1, r2, c2 = Float64.(line)
     L = hypot(r2 - r1, c2 - c1)
     L > 0 || return (line, 0)
@@ -449,7 +449,7 @@ function extend_line(line, px, imsize)
     room(r, c, sr, sc) = minimum((sr > 0 ? (imsize[1] - r) / sr : sr < 0 ? (1 - r) / sr : Inf,
                                   sc > 0 ? (imsize[2] - c) / sc : sc < 0 ? (1 - c) / sc : Inf))
     a = floor(Int, clamp(room(r1, c1, -ur, -uc), 0, px))
-    b = floor(Int, clamp(room(r2, c2, ur, uc), 0, px))
+    b = floor(Int, clamp(room(r2, c2, ur, uc), 0, after))
     new = (r1 - a * ur, c1 - a * uc, r2 + b * ur, c2 + b * uc)
     return (new, a)
 end

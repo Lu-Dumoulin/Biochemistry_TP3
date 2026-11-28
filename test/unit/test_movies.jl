@@ -1,7 +1,7 @@
 using Test, Statistics
 include(joinpath(@__DIR__, "..", "support", "load.jl"))
 
-@testset "Afternoon 5b: movies and kymographs" begin
+@testset "Afternoon 4: movies and kymographs" begin
 
 @testset "an ImageJ stack is read with its frames, channels and calibration" begin
     for big_endian in (false, true)
