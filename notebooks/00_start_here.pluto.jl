@@ -33,7 +33,7 @@ end
 md"""
 # From microtubule experiments to stochastic models
 
-**Biochemistry practical course for 3rd-year Bachelor students — University of Geneva — November 2026**
+**Biochemistry practical course for 3rd-year Bachelor students — University of Geneva — November 2027**
 
 Last week you observed microtubules grow and shrink. This week you will ask how much of that behavior can be understood with a simplified computer model. You will first describe growth and shrinkage through measured speeds and switching frequencies. You will then replace those prescribed switches by the addition, loss and chemical aging of individual subunits. Finally, you will allow both ends to exchange subunits and investigate how a filament can maintain approximately the same length while its material turns over.
 
